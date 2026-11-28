@@ -1,0 +1,294 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CONTENT, SITE_CONFIG } from '../../data/site';
+import { SUPPORTED_LANGS, withBase, type Lang } from '../../utils/paths';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = CONTENT[lang];
+
+const allPosts = await getCollection('blog');
+let langPosts = allPosts.filter((p) => p.id.startsWith(`${lang}/`));
+let isFallbackLang = false;
+if (langPosts.length === 0) {
+  langPosts = allPosts.filter((p) => p.id.startsWith('en/'));
+  isFallbackLang = true;
+}
+const latestPosts = langPosts
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const accentColorMap = {
+  rational: 'border-rational text-rational',
+  growth: 'border-growth text-growth',
+  emotional: 'border-emotional text-emotional',
+};
+---
+
+<BaseLayout lang={lang} canonicalPath="/">
+  <section id="about" class="max-w-6xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-16">
+    <div class="grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
+        <div
+          data-reveal="hero"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-growth/40 bg-growth/10 text-growth text-xs font-semibold tracking-wide"
+        >
+          <span class="w-2 h-2 rounded-full bg-growth animate-pulse"></span>
+          <span>{t.hero.badge}</span>
+        </div>
+
+        <h1 data-reveal="hero" class="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.08] tracking-tight text-ink">
+          {t.hero.titlePart1}{' '}
+          <span class="italic text-rational">{t.hero.titleHighlight1}</span>{' '}
+          {t.hero.titleConnector}{' '}
+          <span class="italic text-emotional">{t.hero.titleHighlight2}</span>
+        </h1>
+
+        <p data-reveal="hero" class="text-base md:text-lg text-muted leading-relaxed max-w-2xl">
+          {t.hero.intro}
+        </p>
+
+        <div data-reveal="hero" class="pt-3 flex flex-wrap items-center gap-4">
+          <a
+            href={withBase(SITE_CONFIG.cvPdfPath)}
+            download="Hongtao_Yu_CV_2026.pdf"
+            data-magnetic
+            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-ink text-canvas text-sm font-semibold hover:bg-rational transition-colors shadow-md"
+          >
+            <span>{t.hero.ctaPrimary}</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          </a>
+          <a
+            href={withBase(`/${lang}/#projects`)}
+            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-line bg-surface/80 text-ink text-sm font-semibold hover:border-ink transition-colors"
+          >
+            {t.hero.ctaSecondary} →
+          </a>
+        </div>
+      </div>
+
+      <div data-reveal="hero" class="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end">
+        <div class="relative w-64 sm:w-80 md:w-[340px]">
+          <div class="absolute -inset-3 rounded-2xl border border-emotional/50 translate-x-3 translate-y-3 -z-10"></div>
+          <img
+            src={withBase(SITE_CONFIG.avatarPath)}
+            onerror={`this.onerror=null;this.src='${SITE_CONFIG.avatarFallback}';`}
+            alt="Portrait of Hongtao Yu, Marketing & International Management Specialist in Düsseldorf"
+            width="340"
+            height="420"
+            loading="eager"
+            class="w-full aspect-[4/5] object-cover rounded-2xl shadow-lg bg-line/40"
+          />
+          <div class="absolute -bottom-4 left-4 right-4 bg-surface/95 backdrop-blur-md border border-line rounded-xl px-4 py-2.5 shadow-sm text-xs font-medium text-ink flex items-center justify-between">
+            <span>{t.hero.valedictorianCaption}</span>
+            <span class="text-emotional font-serif italic text-sm">Top 1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-20 grid grid-cols-2 lg:grid-cols-4 border-y border-line divide-y lg:divide-y-0 lg:divide-x divide-line bg-surface/50 rounded-2xl overflow-hidden">
+      {
+        t.metrics.map((m) => (
+          <div data-reveal="card" class="p-6 md:p-7 space-y-1">
+            <div class="font-serif text-2xl md:text-3xl font-semibold text-ink tabular-nums">{m.value}</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-rational">{m.label}</div>
+            <div class="text-xs text-muted leading-snug pt-1">{m.sub}</div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="capabilities" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
+    <div class="mb-10 max-w-2xl">
+      <h2 class="font-serif text-3xl md:text-4xl text-ink mb-2">{t.bentoTitle}</h2>
+      <p class="text-muted text-sm md:text-base">{t.bentoSubtitle}</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      {
+        t.bentoCards.map((card) => (
+          <div
+            data-reveal="card"
+            class:list={[
+              'bg-surface/80 backdrop-blur-sm border border-line rounded-2xl p-7 hover:border-rational/60 hover:shadow-md transition-all duration-300 flex flex-col justify-between',
+              card.span || '',
+            ]}
+          >
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-rational mb-3">{card.tag}</div>
+              <h3 class="font-serif text-2xl text-ink mb-2">{card.title}</h3>
+              <p class="text-sm text-muted leading-relaxed mb-5">{card.desc}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              {card.items.map((skill) => (
+                <span class="px-3 py-1 rounded-full bg-canvas border border-line text-xs font-medium text-ink">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="experience" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
+    <h2 class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.experienceTitle}</h2>
+    <div class="space-y-6">
+      {
+        t.experiences.map((exp) => (
+          <article
+            data-reveal="card"
+            class="bg-surface/85 border border-line rounded-2xl p-6 md:p-8 hover:border-emotional/70 transition-all duration-300"
+          >
+            <div class="flex flex-col md:flex-row md:items-baseline justify-between gap-2 pb-4 border-b border-line/70">
+              <div>
+                <h3 class="font-serif text-2xl text-ink">{exp.role}</h3>
+                <p class="text-sm font-medium text-rational">
+                  {exp.company} <span class="text-muted font-normal">· {exp.location}</span>
+                </p>
+              </div>
+              <span class="text-xs font-mono font-semibold text-muted bg-canvas px-3 py-1 rounded-full border border-line w-fit">
+                {exp.period}
+              </span>
+            </div>
+
+            <p class="text-sm md:text-base font-medium text-ink mt-4 mb-3">{exp.summary}</p>
+            <ul class="space-y-2 text-sm text-muted list-disc pl-5 leading-relaxed">
+              {exp.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="projects" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
+    <h2 class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.projectsTitle}</h2>
+    <div class="grid md:grid-cols-3 gap-6">
+      {
+        t.projects.map((proj) => (
+          <article
+            data-reveal="card"
+            class:list={[
+              'bg-surface/90 border border-line border-t-4 rounded-2xl p-7 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all duration-300',
+              accentColorMap[proj.accent].split(' ')[0],
+            ]}
+          >
+            <div>
+              <div class:list={['text-[11px] font-bold uppercase tracking-widest mb-3', accentColorMap[proj.accent].split(' ')[1]]}>
+                {proj.tag}
+              </div>
+              <h3 class="font-serif text-2xl text-ink mb-3 leading-snug">{proj.title}</h3>
+              <p class="text-sm font-medium text-ink bg-canvas p-3.5 rounded-xl border border-line/80 mb-4 leading-relaxed">
+                {proj.answerFirst}
+              </p>
+              <p class="text-sm text-muted leading-relaxed mb-6">{proj.details}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-line/60">
+              {proj.metrics.map((m) => (
+                <span class="text-[11px] font-semibold text-muted bg-canvas px-2.5 py-1 rounded-md">{m}</span>
+              ))}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="education" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
+    <h2 class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.educationTitle}</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      {
+        t.education.map((edu) => (
+          <div data-reveal="card" class="bg-surface/85 border border-line rounded-2xl p-7 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-mono font-semibold text-rational">{edu.period}</span>
+              {edu.badge && (
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emotional/15 text-ink border border-emotional/40">
+                  ★ {edu.badge}
+                </span>
+              )}
+            </div>
+            <h3 class="font-serif text-2xl text-ink">{edu.degree}</h3>
+            <p class="text-sm italic text-muted">{edu.school}</p>
+            <p class="text-sm text-muted pt-2 border-t border-line/60">{edu.focus}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="blog-preview" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <h2 class="font-serif text-3xl md:text-4xl text-ink mb-2">{t.blogSection.title}</h2>
+        <p class="text-sm md:text-base text-muted">{t.blogSection.subtitle}</p>
+      </div>
+      <a href={withBase(`/${lang}/blog/`)} class="text-sm font-semibold text-rational hover:text-ink transition-colors">
+        {t.blogSection.viewAll}
+      </a>
+    </div>
+
+    {
+      latestPosts.length > 0 ? (
+        <div class="grid md:grid-cols-3 gap-6">
+          {latestPosts.map((post) => {
+            const [postLang, ...slugParts] = post.id.split('/');
+            const slug = slugParts.join('/');
+            return (
+              <a
+                href={withBase(`/${postLang}/blog/${slug}/`)}
+                data-reveal="card"
+                class="group bg-surface/90 border border-line rounded-2xl overflow-hidden hover:border-rational/70 hover:shadow-lg transition-all duration-300 flex flex-col"
+              >
+                {post.data.coverImage && (
+                  <div class="aspect-[16/10] overflow-hidden bg-line/40">
+                    <img
+                      src={post.data.coverImage.startsWith('http') ? post.data.coverImage : withBase(post.data.coverImage)}
+                      onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=800&q=80';"
+                      alt={post.data.coverAlt}
+                      transition:name={`cover-${post.id}`}
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                <div class="p-6 flex flex-col flex-grow justify-between">
+                  <div>
+                    <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-rational mb-2">
+                      <span>{post.data.category}</span>
+                      <span>{isFallbackLang ? 'EN' : post.data.readingTime}</span>
+                    </div>
+                    <h3
+                      transition:name={`title-${post.id}`}
+                      class="font-serif text-xl text-ink group-hover:text-rational transition-colors mb-2 leading-snug"
+                    >
+                      {post.data.title}
+                    </h3>
+                    <p class="text-sm text-muted line-clamp-3 leading-relaxed">{post.data.description}</p>
+                  </div>
+                  <span class="mt-5 text-xs font-semibold text-ink group-hover:text-rational transition-colors">
+                    {t.blogSection.readArticle}
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="text-sm text-muted">{t.blogSection.emptyNote}</p>
+      )
+    }
+  </section>
+</BaseLayout>
