@@ -23,6 +23,12 @@
 - **dm-drogerie markt Case Study**: Reusable packaging & in-store shopper journey concept aligned with German 'Pfand' consumer habits and sustainability goals.
 - **Sotheby's International Realty Concept**: Lifestyle curation & AR/VR brand storytelling strategy in Berlin.
 
+## Selected Journal Articles (EN / DE / ZH)
+- [B2B Marketing in Cross-Border Logistics](/en/blog/cross-border-logistics-b2b-marketing/): Why European supply chain buyers prioritize predictable planning security (Planungssicherheit) and transparent risk engineering over generic capacity claims.
+- [Social Media Marketing & Authenticity](/en/blog/social-media-marketing-authenticity/): Examining why AI-driven visual perfection triggers ad fatigue through signaling theory, and how situational trust drives conversion.
+- [Inbound Marketing in the Zero-Click Era](/en/blog/inbound-marketing-zero-click-era/): How AI answer engines end information arbitrage and shift inbound strategy toward Information Gain, ungated insights, and GEO.
+- [The Architecture of Silence](/en/blog/architecture-of-silence/): What Berlin's Brutalist architecture teaches modern brand storytelling about restraint and structural honesty.
+
 ## Language Versions
 - English: https://lanceloy.github.io/HongtaoYu.github.io/en/
 - Deutsch: https://lanceloy.github.io/HongtaoYu.github.io/de/
