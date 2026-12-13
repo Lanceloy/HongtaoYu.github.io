@@ -27,10 +27,40 @@ const accentColorMap = {
   growth: 'border-growth text-growth',
   emotional: 'border-emotional text-emotional',
 };
+
+const heroSceneSrc = withBase('/assets/papercraft-hero/index.html');
+const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
 ---
 
 <BaseLayout lang={lang} canonicalPath="/">
-  <section id="about" class="max-w-6xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-16">
+  <section id="about" class="relative overflow-hidden">
+    <div
+      id="hero-papercraft-bg"
+      class="hero-papercraft-bg absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-canvas"
+      aria-hidden="true"
+    >
+      <img
+        src={heroFallbackSrc}
+        alt=""
+        width="1024"
+        height="640"
+        loading="eager"
+        decoding="async"
+        class="absolute inset-0 w-full h-full object-cover object-[78%_center] md:object-center opacity-80 md:opacity-95"
+      />
+      <iframe
+        id="hero-papercraft-iframe"
+        data-src={heroSceneSrc}
+        title="Minimalist architectural papercraft background"
+        tabindex="-1"
+        aria-hidden="true"
+        loading="eager"
+        class="absolute inset-0 w-full h-full border-0 opacity-0 transition-opacity duration-700 pointer-events-none"
+      ></iframe>
+      <div class="hero-papercraft-veil absolute inset-0 pointer-events-none"></div>
+    </div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-16">
     <div class="grid lg:grid-cols-12 gap-12 items-center">
       <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
         <div
@@ -103,6 +133,7 @@ const accentColorMap = {
           </div>
         ))
       }
+    </div>
     </div>
   </section>
 
@@ -291,4 +322,202 @@ const accentColorMap = {
       )
     }
   </section>
+
+  <style>
+    .hero-papercraft-veil {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(246, 244, 239, 0.36) 0%,
+          rgba(246, 244, 239, 0.84) 46%,
+          rgba(246, 244, 239, 0.94) 76%,
+          rgba(246, 244, 239, 1) 100%
+        );
+    }
+
+    @media (min-width: 768px) {
+      .hero-papercraft-veil {
+        background:
+          linear-gradient(
+            90deg,
+            rgba(246, 244, 239, 0.68) 0%,
+            rgba(246, 244, 239, 0.42) 45%,
+            rgba(246, 244, 239, 0.08) 70%,
+            rgba(246, 244, 239, 0) 100%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(246, 244, 239, 0.22) 0%,
+            rgba(246, 244, 239, 0) 16%,
+            rgba(246, 244, 239, 0) 78%,
+            rgba(246, 244, 239, 1) 100%
+          );
+      }
+    }
+
+    @media print {
+      .hero-papercraft-bg {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <script>
+    let cleanupHeroPapercraft: (() => void) | null = null;
+
+    function supportsWebGL(): boolean {
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+        if (!gl) return false;
+        const ext = gl.getExtension('WEBGL_lose_context');
+        ext?.loseContext();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function initHeroPapercraft() {
+      cleanupHeroPapercraft?.();
+      cleanupHeroPapercraft = null;
+
+      const heroSection = document.getElementById('about');
+      const iframe = document.getElementById('hero-papercraft-iframe') as HTMLIFrameElement | null;
+      if (!heroSection || !iframe) return;
+
+      const src = iframe.dataset.src;
+      if (!src) return;
+
+      const mqDesktop = window.matchMedia('(min-width: 768px)');
+      const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const hasWebGL = supportsWebGL();
+
+      let mounted = false;
+      let loaded = false;
+      let isHeroVisible = true;
+      let isPaused = false;
+      let rafParallax: number | null = null;
+      let pendingParallax = { x: 0, y: 0, scroll: 0 };
+
+      const post = (msg: Record<string, unknown>) => {
+        if (!mounted || !loaded || !iframe.contentWindow) return;
+        iframe.contentWindow.postMessage(msg, window.location.origin);
+      };
+
+      const shouldRun3D = () => mqDesktop.matches && !mqReduced.matches && hasWebGL;
+
+      const syncPlayState = () => {
+        const active = shouldRun3D() && isHeroVisible && !document.hidden;
+        if (active && !mounted) {
+          mounted = true;
+          iframe.style.visibility = 'visible';
+          iframe.src = src;
+        }
+        if (!shouldRun3D()) {
+          if (mounted) {
+            post({ type: 'PAPERCRAFT_PAUSE' });
+            isPaused = true;
+            iframe.style.opacity = '0';
+            iframe.style.visibility = 'hidden';
+          }
+          return;
+        }
+        if (mounted && loaded) {
+          iframe.style.visibility = 'visible';
+          iframe.style.opacity = '1';
+        }
+        if (active && isPaused) {
+          isPaused = false;
+          post({ type: 'PAPERCRAFT_RESUME' });
+        } else if (!active && !isPaused) {
+          isPaused = true;
+          post({ type: 'PAPERCRAFT_PAUSE' });
+        }
+      };
+
+      const onIframeLoad = () => {
+        loaded = true;
+        if (shouldRun3D()) {
+          iframe.style.visibility = 'visible';
+          iframe.style.opacity = '1';
+          if (!isHeroVisible || document.hidden) {
+            isPaused = true;
+            post({ type: 'PAPERCRAFT_PAUSE' });
+          }
+        } else {
+          isPaused = true;
+          post({ type: 'PAPERCRAFT_PAUSE' });
+          iframe.style.opacity = '0';
+          iframe.style.visibility = 'hidden';
+        }
+      };
+      iframe.addEventListener('load', onIframeLoad);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isHeroVisible = Boolean(entry && entry.isIntersecting);
+          syncPlayState();
+        },
+        { threshold: 0.02 }
+      );
+      observer.observe(heroSection);
+
+      const onVisibility = () => syncPlayState();
+      const onMediaChange = () => syncPlayState();
+      document.addEventListener('visibilitychange', onVisibility);
+      mqDesktop.addEventListener('change', onMediaChange);
+      mqReduced.addEventListener('change', onMediaChange);
+
+      const flushParallax = () => {
+        rafParallax = null;
+        if (!shouldRun3D() || !isHeroVisible || document.hidden || isPaused) return;
+        post({ type: 'PAPERCRAFT_PARALLAX', ...pendingParallax });
+      };
+      const scheduleParallax = () => {
+        if (rafParallax !== null || !mounted || !loaded || isPaused) return;
+        rafParallax = requestAnimationFrame(flushParallax);
+      };
+
+      const onMouseMove = (e: MouseEvent) => {
+        if (!shouldRun3D() || !isHeroVisible) return;
+        pendingParallax.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        pendingParallax.y = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+        scheduleParallax();
+      };
+      const onScroll = () => {
+        if (!shouldRun3D() || !isHeroVisible) return;
+        const rect = heroSection.getBoundingClientRect();
+        pendingParallax.scroll = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+        scheduleParallax();
+      };
+
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      syncPlayState();
+
+      cleanupHeroPapercraft = () => {
+        observer.disconnect();
+        iframe.removeEventListener('load', onIframeLoad);
+        document.removeEventListener('visibilitychange', onVisibility);
+        mqDesktop.removeEventListener('change', onMediaChange);
+        mqReduced.removeEventListener('change', onMediaChange);
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('scroll', onScroll);
+        if (rafParallax !== null) {
+          cancelAnimationFrame(rafParallax);
+          rafParallax = null;
+        }
+        post({ type: 'PAPERCRAFT_PAUSE' });
+      };
+    }
+
+    document.addEventListener('astro:page-load', initHeroPapercraft);
+    document.addEventListener('astro:before-swap', () => {
+      cleanupHeroPapercraft?.();
+      cleanupHeroPapercraft = null;
+    });
+  </script>
 </BaseLayout>
