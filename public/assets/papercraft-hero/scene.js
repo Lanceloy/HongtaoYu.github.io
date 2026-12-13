@@ -120,7 +120,7 @@ const THEMES = {
     bg: '#161C24',
     keyColor: '#BBD0EB',
     keyIntensity: 1.35,
-    keyDir: [-0.72, 0.88, 0.52],
+    keyDir: [-0.82, 0.84, 0.50],
     fillColor: '#697F9E',
     fillIntensity: 0.58,
     skyColor: '#4A6284',
@@ -162,8 +162,9 @@ const THEMES = {
 // ---------------------------------------------------------------------------
 // 2. Renderer, Camera, Lights & Post Setup (DPR <= 1.5, Zero HUD/Input)
 // ---------------------------------------------------------------------------
-const MAX_DPR = 1.5;
+const MAX_DPR = 1.25;
 const getDPR = () => Math.min(window.devicePixelRatio || 1, MAX_DPR);
+const BUILD_T0 = performance.now();
 
 const renderer = new THREE.WebGLRenderer({
   antialias: false,
@@ -249,18 +250,18 @@ const lights = paperLights(scene, {
   ground: THEMES.light.groundColor,
   skyIntensity: THEMES.light.skyIntensity,
   target: new THREE.Vector3(6, 0, 0),
-  shadowExtent: 46,
-  mapSize: 2048,
+  shadowExtent: 44,
+  mapSize: 1024,
   distance: 92,
 });
 
 enableSoftShadows(lights.key, {
   softness: 0.22,
-  maxPenumbra: 1.05,
+  maxPenumbra: 1.0,
   minPenumbra: 0.025,
   sheet: 0.25,
-  blockerSamples: 12,
-  filterSamples: 18,
+  blockerSamples: 6,
+  filterSamples: 10,
 });
 
 // Practical architectural courtyard lights (pre-created at intensity 0 so toggling dark theme never recompiles shaders)
@@ -277,7 +278,7 @@ addLamp(18.6, 2.1, -0.4, 0.85);
 addLamp(19.8, 4.8, -7.6, 0.9);
 addLamp(17.4, 1.9, 6.2, 0.75);
 
-// Macro lens post-processing chain
+// Macro lens post-processing chain (tuned for crisp papercraft at low GPU cost)
 const post = new PaperPost(renderer, scene, camera, {
   focusBand: 0.36,
   ramp: 0.34,
@@ -285,10 +286,10 @@ const post = new PaperPost(renderer, scene, camera, {
   nearGain: 1.45,
   farGain: 0.95,
   depthWeight: 0.8,
-  taps: 28,
-  highlightBoost: 0.32,
-  chroma: 0.25,
-  sharpen: 0.24,
+  taps: 14,
+  highlightBoost: 0.30,
+  chroma: 0.20,
+  sharpen: 0.22,
   ...THEMES.light.post,
 });
 post.focus.copy(VIEW.focus);
@@ -311,10 +312,10 @@ function buildGround() {
   outer.receiveShadow = true;
   scene.add(outer);
 
-  // Printed central cotton sheet (150 x 110 units)
+  // Printed central cotton sheet (150 x 110 units at lightweight 8 ppu; paper normalMap keeps crisp tooth)
   const W_UNITS = 150;
   const H_UNITS = 110;
-  const PPU = 14;
+  const PPU = 8;
   const cw = W_UNITS * PPU;
   const ch = H_UNITS * PPU;
   const canvas = document.createElement('canvas');
@@ -1005,8 +1006,8 @@ const cardBase = {
   edgeWidth: 0.052,
   rimLight: LIGHT_2D,
   contact: { amount: 0.08, height: 0.35, color: '#7D7266' },
-  back: 'kraft',
-  pxPerUnit: 42,
+  back: false,
+  pxPerUnit: 30,
   glowColor: PAL.windowGlow,
   glow: THEMES.light.glow,
 };
@@ -1030,7 +1031,7 @@ const mainPavilion = boxFold({
     gable: paintFacade({ base: PAL.whiteMid, plinth: PAL.emotionalPale, accent: PAL.emotional, windowCols: 2, windowRows: 2 }),
     roof: paintRoof({ base: PAL.rationalSoft, ribColor: PAL.rational }),
   },
-  print: { pxPerUnit: 44, effects: 1 },
+  print: { pxPerUnit: 32, effects: 1 },
 });
 addPopup(mainPavilion, { x: 13.4, z: -2.0, yaw: -0.18, size: 0.52, rest: 0.012, delay: 0.28 });
 
@@ -1044,6 +1045,7 @@ const porticoHoles = [
 const porticoCard = makeCard(porticoPts, {
   ...cardBase,
   seed: 107,
+  pxPerUnit: 32,
   holes: porticoHoles,
   paint: paintColonnade({ base: PAL.whiteLit, frieze: PAL.emotionalSoft }),
 });
@@ -1073,7 +1075,7 @@ const galleryWing = prismFold(wingFootprint, {
     ],
     roof: paintFlatRoof({ base: PAL.whiteLit, accent: PAL.rationalPale }),
   },
-  print: { pxPerUnit: 42, effects: 1 },
+  print: { pxPerUnit: 30, effects: 1 },
 });
 addPopup(galleryWing, { x: 18.7, z: -0.6, yaw: -0.18, size: 0.48, rest: 0.01, delay: 0.34 });
 
@@ -1107,7 +1109,7 @@ const belvedere = platform({
     },
     support: paintColonnade({ base: PAL.whiteShade, frieze: PAL.stoneMid }),
   },
-  print: { pxPerUnit: 42, effects: 1 },
+  print: { pxPerUnit: 30, effects: 1 },
 });
 addPopup(belvedere, { x: 8.6, z: 4.4, yaw: -0.14, size: 0.45, rest: 0, delay: 0.18 });
 
@@ -1143,7 +1145,7 @@ const beaconTower = prismFold(P2.shape.ngon(8, 1.28), {
     wall: Array.from({ length: 8 }, (_, i) => paintTowerWall(i)),
     roof: paintRoof({ base: PAL.emotionalSoft, ribColor: PAL.emotional }),
   },
-  print: { pxPerUnit: 40, effects: 1 },
+  print: { pxPerUnit: 24, effects: 0 },
 });
 addPopup(beaconTower, { x: 19.6, z: -7.8, yaw: 0.22, size: 0.56, rest: -0.012, delay: 0.44 });
 
@@ -1171,7 +1173,7 @@ const studioBlock = prismFold(studioFootprint, {
     ],
     roof: paintFlatRoof({ base: PAL.whiteLit, accent: PAL.emotionalPale }),
   },
-  print: { pxPerUnit: 40, effects: 1 },
+  print: { pxPerUnit: 28, effects: 1 },
 });
 addPopup(studioBlock, { x: 17.8, z: 6.4, yaw: -0.24, size: 0.46, rest: 0.01, delay: 0.24 });
 
@@ -1190,7 +1192,7 @@ const gardenKiosk = prismFold(P2.shape.ngon(6, 1.15), {
     wall: paintFacade({ base: PAL.whiteLit, plinth: PAL.stoneLight, accent: PAL.growth, windowCols: 1, windowRows: 1 }),
     roof: paintRoof({ base: PAL.growthSoft, ribColor: PAL.growth }),
   },
-  print: { pxPerUnit: 38, effects: 1 },
+  print: { pxPerUnit: 24, effects: 0 },
 });
 addPopup(gardenKiosk, { x: 9.6, z: -7.6, yaw: 0.12, size: 0.40, rest: 0.015, delay: 0.42 });
 
@@ -1203,18 +1205,17 @@ const portalArch = makeCard(P2.shape.rect(2.85, 2.75), {
 });
 addPopup(portalArch, { x: 12.2, z: 8.6, yaw: -0.22, size: 0.38, rest: -0.012, delay: 0.16 });
 
-// --- B. Layered Architectural Contour Sails (Nested Hills) ---
+// --- B. Layered Architectural Contour Sails (Nested Hills, fast flat print for DOF rows) ---
 
 // Helper: gentle architectural contour sail whose left shoulder tapers cleanly to zero on the ground
 function contourSailOutline(seed, w = 20, h = 4, bumps = 2.8) {
   const r = P2.rng(seed);
   const a = [r() * 6.28, r() * 6.28, r() * 6.28];
-  const n = 100;
+  const n = 72;
   const top = [];
   for (let i = 0; i <= n; i++) {
     const u = i / n;
     const x = -w / 2 + u * w;
-    // Smooth asymmetric architectural envelope: rises gracefully from left (safe-zone side) to right ridge
     const leftEase = Math.sin(Math.min(1, u / 0.42) * (Math.PI / 2)) ** 1.6;
     const rightEase = Math.sin(Math.min(1, (1 - u) / 0.14) * (Math.PI / 2)) ** 0.7;
     const ridge =
@@ -1239,7 +1240,8 @@ for (const s of backSails) {
   const card = makeCard(pts, {
     ...cardBase,
     seed: s.seed,
-    pxPerUnit: 26,
+    pxPerUnit: 16,
+    effects: 0,
     paint: paintHillSail({ base: s.base, band: s.band }),
   });
   addPopup(card, { x: s.x, z: s.z, yaw: s.yaw, size: 0.58, rest: 0.015, delay: s.delay });
@@ -1251,11 +1253,12 @@ const sideSails = [
   { x: 24.8, z: 4.8, w: 11.0, h: 2.4, bumps: 2.4, yaw: -0.38, base: PAL.whiteLit, band: PAL.stoneLight, seed: 239, delay: 0.32 },
 ];
 for (const s of sideSails) {
-  const pts = P2.shape.hill(P2.rng(s.seed), { w: s.w, h: s.h, bumps: s.bumps, n: 80 });
+  const pts = P2.shape.hill(P2.rng(s.seed), { w: s.w, h: s.h, bumps: s.bumps, n: 60 });
   const card = makeCard(pts, {
     ...cardBase,
     seed: s.seed,
-    pxPerUnit: 28,
+    pxPerUnit: 18,
+    effects: 0,
     paint: paintHillSail({ base: s.base, band: s.band }),
   });
   addPopup(card, { x: s.x, z: s.z, yaw: s.yaw, size: 0.46, rest: 0.01, delay: s.delay });
@@ -1271,91 +1274,152 @@ for (const s of fgSails) {
   const card = makeCard(pts, {
     ...cardBase,
     seed: s.seed,
-    pxPerUnit: 26,
-    effects: 0.8,
+    pxPerUnit: 16,
+    effects: 0,
     paint: paintHillSail({ base: s.base, band: s.band }),
   });
   addPopup(card, { x: s.x, z: s.z, yaw: s.yaw, size: 0.46, rest: 0.02, delay: s.delay });
 }
 
-// --- C. Architectural Scale-Model Paper Trees (Slotted Full Crosses, Morandi Botanicals) ---
+// --- C. Architectural Scale-Model Paper Trees (Shared Pre-Printed Materials -> 4x Faster Build) ---
+const cypressArchetypes = [
+  (() => {
+    const pts = cypressOutline(301, 1.32, 3.5);
+    const sample = makeCard(pts, {
+      ...cardBase,
+      seed: 301,
+      back: 'mirror',
+      pxPerUnit: 28,
+      paint: paintCypress({ base: PAL.growth, accent: PAL.growthPale }),
+    });
+    return { pts, materials: sample.material };
+  })(),
+  (() => {
+    const pts = cypressOutline(307, 1.3, 3.4);
+    const sample = makeCard(pts, {
+      ...cardBase,
+      seed: 307,
+      back: 'mirror',
+      pxPerUnit: 28,
+      paint: paintCypress({ base: PAL.growthSoft, accent: PAL.whiteMid }),
+    });
+    return { pts, materials: sample.material };
+  })(),
+];
+
 const cypressSpecs = [
-  { x: 16.4, z: -6.4, w: 1.35, h: 3.7, seed: 301, base: PAL.growth, accent: PAL.growthPale },
-  { x: 17.5, z: -8.2, w: 1.25, h: 3.3, seed: 307, base: PAL.growthSoft, accent: PAL.whiteMid },
-  { x: 22.1, z: -5.2, w: 1.4, h: 3.9, seed: 313, base: PAL.growth, accent: PAL.growthSoft },
-  { x: 8.6, z: -4.2, w: 1.25, h: 3.2, seed: 319, base: PAL.growthSoft, accent: PAL.growthPale },
-  { x: 15.2, z: 8.4, w: 1.3, h: 3.4, seed: 325, base: PAL.growth, accent: PAL.growthPale },
-  { x: 21.8, z: 7.4, w: 1.35, h: 3.5, seed: 331, base: PAL.growthSoft, accent: PAL.growthPale },
-  { x: 12.8, z: -10.4, w: 1.25, h: 3.1, seed: 337, base: PAL.growthPale, accent: PAL.whiteLit },
+  { x: 16.4, z: -6.4, scale: 1.05, arch: 0, seed: 301 },
+  { x: 17.5, z: -8.2, scale: 0.96, arch: 1, seed: 307 },
+  { x: 22.1, z: -5.2, scale: 1.11, arch: 0, seed: 313 },
+  { x: 8.6, z: -4.2, scale: 0.92, arch: 1, seed: 319 },
+  { x: 15.2, z: 8.4, scale: 0.98, arch: 0, seed: 325 },
+  { x: 21.8, z: 7.4, scale: 1.02, arch: 1, seed: 331 },
+  { x: 12.8, z: -10.4, scale: 0.90, arch: 1, seed: 337 },
 ];
 
 for (const t of cypressSpecs) {
-  const pts = cypressOutline(t.seed, t.w, t.h);
-  const cross = crossCard(pts, {
+  const a = cypressArchetypes[t.arch];
+  const cross = crossCard(a.pts, {
     ...cardBase,
-    seed: t.seed,
+    materials: a.materials,
     back: 'mirror',
-    pxPerUnit: 36,
-    paint: paintCypress({ base: t.base, accent: t.accent }),
   });
+  cross.scale.setScalar(t.scale);
   const yaw = ((t.seed % 2 === 0 ? 1 : -1) * (0.36 + ((t.seed * 13) % 10) * 0.015));
   addPopup(cross, { x: t.x, z: t.z, yaw, size: 0.34, rest: ((t.seed % 5) - 2) * 0.012, sway: true });
 }
 
+const broadArchetypes = [
+  (() => {
+    const pts = P2.shape.radial(P2.rng(401), {
+      cx: 0, cy: 1.65, rx: 1.15, ry: 1.08, lobes: 6, depth: 0.14, wobble: 0.04, n: 72,
+      stalk: { w: 0.42, base: 0 },
+    });
+    const sample = makeCard(pts, {
+      ...cardBase,
+      seed: 401,
+      back: 'mirror',
+      pxPerUnit: 28,
+      paint: paintModelTree({ base: PAL.growthPale, accent: PAL.whiteLit }),
+    });
+    return { pts, materials: sample.material };
+  })(),
+  (() => {
+    const pts = P2.shape.radial(P2.rng(407), {
+      cx: 0, cy: 1.68, rx: 1.2, ry: 1.1, lobes: 6, depth: 0.14, wobble: 0.04, n: 72,
+      stalk: { w: 0.43, base: 0 },
+    });
+    const sample = makeCard(pts, {
+      ...cardBase,
+      seed: 407,
+      back: 'mirror',
+      pxPerUnit: 28,
+      paint: paintModelTree({ base: PAL.whiteMid, accent: PAL.emotionalPale }),
+    });
+    return { pts, materials: sample.material };
+  })(),
+];
+
 const broadTreeSpecs = [
-  { x: 6.4, z: 0.4, rx: 1.15, ry: 1.1, h: 2.7, seed: 401, base: PAL.growthPale, accent: PAL.whiteLit },
-  { x: 22.4, z: 1.4, rx: 1.25, ry: 1.15, h: 2.9, seed: 407, base: PAL.whiteMid, accent: PAL.emotionalPale },
-  { x: 10.6, z: 11.4, rx: 1.2, ry: 1.05, h: 2.55, seed: 413, base: PAL.growthSoft, accent: PAL.growthPale },
-  { x: 22.8, z: -9.8, rx: 1.3, ry: 1.18, h: 3.05, seed: 419, base: PAL.growthPale, accent: PAL.whiteLit },
-  { x: 7.6, z: -9.8, rx: 1.1, ry: 1.0, h: 2.45, seed: 425, base: PAL.whiteMid, accent: PAL.growthPale },
-  { x: 14.6, z: 3.6, rx: 1.0, ry: 0.95, h: 2.25, seed: 431, base: PAL.growthSoft, accent: PAL.whiteLit },
+  { x: 6.4, z: 0.4, scale: 0.98, arch: 0, seed: 401 },
+  { x: 22.4, z: 1.4, scale: 1.06, arch: 1, seed: 407 },
+  { x: 10.6, z: 11.4, scale: 0.94, arch: 0, seed: 413 },
+  { x: 22.8, z: -9.8, scale: 1.10, arch: 0, seed: 419 },
+  { x: 7.6, z: -9.8, scale: 0.90, arch: 1, seed: 425 },
+  { x: 14.6, z: 3.6, scale: 0.84, arch: 0, seed: 431 },
 ];
 
 for (const t of broadTreeSpecs) {
-  const r = P2.rng(t.seed);
-  const pts = P2.shape.radial(r, {
-    cx: 0,
-    cy: t.h - t.ry,
-    rx: t.rx,
-    ry: t.ry,
-    lobes: 6,
-    depth: 0.14,
-    wobble: 0.04,
-    n: 96,
-    stalk: { w: t.rx * 0.36, base: 0 },
-  });
-  const cross = crossCard(pts, {
+  const a = broadArchetypes[t.arch];
+  const cross = crossCard(a.pts, {
     ...cardBase,
-    seed: t.seed,
+    materials: a.materials,
     back: 'mirror',
-    pxPerUnit: 36,
-    paint: paintModelTree({ base: t.base, accent: t.accent }),
   });
+  cross.scale.setScalar(t.scale);
   const yaw = ((t.seed % 2 === 0 ? 1 : -1) * (0.4 + ((t.seed * 7) % 10) * 0.015));
   addPopup(cross, { x: t.x, z: t.z, yaw, size: 0.35, rest: ((t.seed % 5) - 2) * 0.014, sway: true });
 }
 
-// --- D. Low Courtyard Hedges & Sculptural Paper Planters (Fan Pairs) ---
+// --- D. Low Courtyard Hedges (Shared Pre-Printed Materials) ---
+const hedgeArchetypes = [
+  (() => {
+    const pts = P2.shape.mound(P2.rng(501), { w: 2.2, h: 0.82, lobes: 5, depth: 0.14, n: 48 });
+    const sample = makeCard(pts, {
+      ...cardBase,
+      seed: 501,
+      pxPerUnit: 26,
+      paint: paintHedge({ base: PAL.growthSoft, accent: PAL.growthPale }),
+    });
+    return { pts, materials: sample.material };
+  })(),
+  (() => {
+    const pts = P2.shape.mound(P2.rng(513), { w: 2.1, h: 0.78, lobes: 5, depth: 0.14, n: 48 });
+    const sample = makeCard(pts, {
+      ...cardBase,
+      seed: 513,
+      pxPerUnit: 26,
+      paint: paintHedge({ base: PAL.emotionalPale, accent: PAL.whiteLit }),
+    });
+    return { pts, materials: sample.material };
+  })(),
+];
+
 const hedgeSpecs = [
-  { x: 9.8, z: 0.9, w: 2.2, h: 0.82, seed: 501, base: PAL.growthSoft, accent: PAL.growthPale },
-  { x: 16.8, z: 1.6, w: 2.5, h: 0.88, seed: 507, base: PAL.growthPale, accent: PAL.whiteLit },
-  { x: 14.5, z: 6.9, w: 2.1, h: 0.78, seed: 513, base: PAL.emotionalPale, accent: PAL.whiteLit },
-  { x: 20.6, z: 3.2, w: 2.3, h: 0.85, seed: 519, base: PAL.growthSoft, accent: PAL.whiteMid },
-  { x: 11.4, z: -5.4, w: 2.2, h: 0.82, seed: 525, base: PAL.growthPale, accent: PAL.emotionalPale },
-  { x: 18.6, z: -4.2, w: 2.0, h: 0.76, seed: 531, base: PAL.whiteMid, accent: PAL.stoneLight },
-  { x: 7.4, z: 7.4, w: 2.0, h: 0.74, seed: 537, base: PAL.growthPale, accent: PAL.whiteLit },
+  { x: 9.8, z: 0.9, scale: 1.0, arch: 0, seed: 501 },
+  { x: 16.8, z: 1.6, scale: 1.08, arch: 0, seed: 507 },
+  { x: 14.5, z: 6.9, scale: 0.98, arch: 1, seed: 513 },
+  { x: 20.6, z: 3.2, scale: 1.04, arch: 0, seed: 519 },
+  { x: 11.4, z: -5.4, scale: 1.0, arch: 0, seed: 525 },
+  { x: 18.6, z: -4.2, scale: 0.94, arch: 1, seed: 531 },
+  { x: 7.4, z: 7.4, scale: 0.92, arch: 0, seed: 537 },
 ];
 
 for (const h of hedgeSpecs) {
-  const pts = P2.shape.mound(P2.rng(h.seed), { w: h.w, h: h.h, lobes: 5, depth: 0.14, n: 64 });
-  const fan = fanCard(pts, {
-    ...cardBase,
-    seed: h.seed,
-    pxPerUnit: 34,
-    paint: paintHedge({ base: h.base, accent: h.accent }),
-    rear: { scale: 1.12, shift: 0.16, tone: 0.92 },
-  });
-  addPopup(fan, { x: h.x, z: h.z, yaw: ((h.seed % 7) - 3) * 0.06, size: 0.22, rest: 0.01, sway: true });
+  const a = hedgeArchetypes[h.arch];
+  const card = makeCard(a.pts, { ...cardBase, materials: a.materials });
+  card.scale.setScalar(h.scale);
+  addPopup(card, { x: h.x, z: h.z, yaw: ((h.seed % 7) - 3) * 0.06, size: 0.22, rest: 0.01, sway: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -1387,9 +1451,9 @@ function applyThemeMix(k, lightBreath = 0) {
   document.documentElement.style.backgroundColor = bgHex;
   document.body.style.backgroundColor = bgHex;
 
-  // Lights
+  // Lights (keep keyDir stationary so locked static shadow map stays 100% crisp after 1.8s unfold!)
   lights.key.color.set(L.keyColor).lerp(_cB.set(D.keyColor), t);
-  lights.key.intensity = THREE.MathUtils.lerp(L.keyIntensity, D.keyIntensity, t) * (1 + lightBreath * 0.028);
+  lights.key.intensity = THREE.MathUtils.lerp(L.keyIntensity, D.keyIntensity, t) * (1 + lightBreath * 0.032);
 
   _keyDirBase.set(
     THREE.MathUtils.lerp(L.keyDir[0], D.keyDir[0], t),
@@ -1397,21 +1461,14 @@ function applyThemeMix(k, lightBreath = 0) {
     THREE.MathUtils.lerp(L.keyDir[2], D.keyDir[2], t)
   ).normalize();
 
-  // Gentle studio sun azimuth drift (+-2.5 deg) after unfold
-  const driftAng = lightBreath * THREE.MathUtils.degToRad(2.5);
-  const cosA = Math.cos(driftAng);
-  const sinA = Math.sin(driftAng);
-  const dx = _keyDirBase.x * cosA - _keyDirBase.z * sinA;
-  const dz = _keyDirBase.x * sinA + _keyDirBase.z * cosA;
-  const dy = _keyDirBase.y + lightBreath * 0.015;
   lights.key.position.set(
-    lights.key.target.position.x + dx * 92,
-    lights.key.target.position.y + dy * 92,
-    lights.key.target.position.z + dz * 92
+    lights.key.target.position.x + _keyDirBase.x * 92,
+    lights.key.target.position.y + _keyDirBase.y * 92,
+    lights.key.target.position.z + _keyDirBase.z * 92
   );
 
   lights.fill.color.set(L.fillColor).lerp(_cB.set(D.fillColor), t);
-  lights.fill.intensity = THREE.MathUtils.lerp(L.fillIntensity, D.fillIntensity, t);
+  lights.fill.intensity = THREE.MathUtils.lerp(L.fillIntensity, D.fillIntensity, t) * (1 - lightBreath * 0.02);
 
   lights.sky.color.set(L.skyColor).lerp(_cB.set(D.skyColor), t);
   lights.sky.groundColor.set(L.groundColor).lerp(_cB.set(D.groundColor), t);
@@ -1469,6 +1526,9 @@ let simTime = 0;
 let paused = false;
 let rafId = null;
 let lastNow = performance.now();
+let lastRenderNow = 0;
+let shadowsLocked = false;
+const IDLE_FRAME_MS = 1000 / 20; // Calm 20fps ambient breathing after 1.8s unfold (cuts GPU load by ~67%)
 
 const parallaxTarget = { x: 0, y: 0, scroll: 0 };
 const parallaxCurrent = { x: 0, y: 0, scroll: 0 };
@@ -1479,6 +1539,9 @@ function startUnfold() {
     h.set(1, h.delay);
   }
   simTime = 0;
+  shadowsLocked = false;
+  renderer.shadowMap.autoUpdate = true;
+  renderer.shadowMap.needsUpdate = true;
 }
 
 // Kick off the 1.8-second origami unfold entrance immediately
@@ -1492,20 +1555,28 @@ const prefersReducedMotion =
 function stepSimulation(dt) {
   simTime += dt;
 
-  // Step all paper hinges (folds settle cleanly by ~1.8s)
-  for (const h of hinges) {
-    h.update(dt);
-  }
-
-  // After unfold settles, keep architecture dead-still; only whisper-subtle micro-breath on foliage
-  const settleBlend = THREE.MathUtils.smoothstep(simTime, 1.4, 2.2);
-  if (!prefersReducedMotion && settleBlend > 0.001) {
+  // Step all paper hinges during unfold; skip once settled
+  if (!shadowsLocked) {
+    let anyMoving = false;
+    for (const h of hinges) {
+      h.update(dt);
+      if (h.pending || !h.spring.atRest) anyMoving = true;
+    }
+    if (simTime >= 2.05 && !anyMoving) {
+      // Lock static shadow map once all folded cards come to rest: zero shadow-map cost afterwards!
+      shadowsLocked = true;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+    }
+  } else if (!prefersReducedMotion) {
+    // Whisper-subtle foliage micro-breath only (too tiny to shift shadows)
     for (const h of foliageHinges) {
       h.sway = windSway(simTime, h.userData.x, h.userData.z, {
-        amp: 0.32 * settleBlend,
-        hz: 0.35,
+        amp: 0.28,
+        hz: 0.32,
         heroHeight: 3.6,
       });
+      h.pivot.rotation.x = h.pivot.rotation.x * 0.85 + (-h.sway) * 0.15;
     }
   }
 
@@ -1524,6 +1595,7 @@ function stepSimulation(dt) {
   }
 
   // Gentle natural studio daylight breathing after the 1.8s unfold
+  const settleBlend = THREE.MathUtils.smoothstep(simTime, 1.5, 2.2);
   const breath = prefersReducedMotion
     ? 0
     : Math.sin(Math.max(0, simTime - 1.8) * (Math.PI * 2 / 18)) * settleBlend;
@@ -1540,8 +1612,21 @@ function tick(now) {
     rafId = null;
     return;
   }
+  const parallaxActive =
+    Math.abs(parallaxTarget.x - parallaxCurrent.x) > 0.004 ||
+    Math.abs(parallaxTarget.y - parallaxCurrent.y) > 0.004 ||
+    Math.abs(parallaxTarget.scroll - parallaxCurrent.scroll) > 0.004;
+  const themeActive = Math.abs(themeTarget - themeMix) > 0.001;
+  const highRate = !shadowsLocked || parallaxActive || themeActive;
+
+  if (!highRate && now - lastRenderNow < IDLE_FRAME_MS) {
+    rafId = requestAnimationFrame(tick);
+    return;
+  }
+
   const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
   lastNow = now;
+  lastRenderNow = now;
   stepSimulation(dt);
   renderFrame();
   rafId = requestAnimationFrame(tick);
@@ -1630,13 +1715,17 @@ window.addEventListener('message', (event) => {
   }
 });
 
+const BUILD_MS = Math.round(performance.now() - BUILD_T0);
+
 // Expose lightweight verification hook for deterministic inspection
 window.__papercraft = {
   ready: true,
+  buildMs: BUILD_MS,
   pieces: hinges.length,
   get time() { return simTime; },
   get paused() { return paused; },
   get dpr() { return renderer.getPixelRatio(); },
+  get shadowsLocked() { return shadowsLocked; },
   restart() {
     startUnfold();
     renderFrame();

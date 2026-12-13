@@ -324,6 +324,10 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
   </section>
 
   <style>
+    .hero-papercraft-bg {
+      contain: strict;
+    }
+
     .hero-papercraft-veil {
       background:
         linear-gradient(
@@ -396,9 +400,18 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
       let mounted = false;
       let loaded = false;
       let isHeroVisible = true;
+      let isScrolling = false;
       let isPaused = false;
       let rafParallax: number | null = null;
-      let pendingParallax = { x: 0, y: 0, scroll: 0 };
+      let scrollResumeTimer: number | null = null;
+      let mountDelayTimer: number | null = null;
+      let idleCallbackId: number | null = null;
+      let lastParallaxSent = 0;
+      let pendingParallax = { x: 0, y: 0 };
+
+      const emitHeroCover = (covering: boolean) => {
+        window.dispatchEvent(new CustomEvent('papercraft-hero-cover', { detail: { covering } }));
+      };
 
       const post = (msg: Record<string, unknown>) => {
         if (!mounted || !loaded || !iframe.contentWindow) return;
@@ -407,13 +420,35 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
 
       const shouldRun3D = () => mqDesktop.matches && !mqReduced.matches && hasWebGL;
 
+      const mountIframe = () => {
+        if (mounted || !shouldRun3D() || !isHeroVisible || document.hidden) return;
+        mounted = true;
+        iframe.style.visibility = 'visible';
+        iframe.src = src;
+      };
+
+      const scheduleMount = () => {
+        if (mounted || mountDelayTimer !== null || idleCallbackId !== null) return;
+        // Defer WebGL mount until after initial paint & GSAP Hero text reveal so page open never janks
+        mountDelayTimer = window.setTimeout(() => {
+          mountDelayTimer = null;
+          if (!shouldRun3D() || !isHeroVisible || document.hidden) return;
+          const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+          if (typeof ric === 'function') {
+            idleCallbackId = ric(() => {
+              idleCallbackId = null;
+              mountIframe();
+            }, { timeout: 650 });
+          } else {
+            mountIframe();
+          }
+        }, 420);
+      };
+
       const syncPlayState = () => {
-        const active = shouldRun3D() && isHeroVisible && !document.hidden;
-        if (active && !mounted) {
-          mounted = true;
-          iframe.style.visibility = 'visible';
-          iframe.src = src;
-        }
+        const active = shouldRun3D() && isHeroVisible && !document.hidden && !isScrolling;
+        emitHeroCover(isHeroVisible);
+
         if (!shouldRun3D()) {
           if (mounted) {
             post({ type: 'PAPERCRAFT_PAUSE' });
@@ -423,10 +458,17 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
           }
           return;
         }
+
+        if (active && !mounted) {
+          scheduleMount();
+          return;
+        }
+
         if (mounted && loaded) {
           iframe.style.visibility = 'visible';
           iframe.style.opacity = '1';
         }
+
         if (active && isPaused) {
           isPaused = false;
           post({ type: 'PAPERCRAFT_RESUME' });
@@ -441,7 +483,7 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
         if (shouldRun3D()) {
           iframe.style.visibility = 'visible';
           iframe.style.opacity = '1';
-          if (!isHeroVisible || document.hidden) {
+          if (!isHeroVisible || document.hidden || isScrolling) {
             isPaused = true;
             post({ type: 'PAPERCRAFT_PAUSE' });
           }
@@ -460,7 +502,7 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
           isHeroVisible = Boolean(entry && entry.isIntersecting);
           syncPlayState();
         },
-        { threshold: 0.02 }
+        { threshold: 0.04 }
       );
       observer.observe(heroSection);
 
@@ -470,27 +512,38 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
       mqDesktop.addEventListener('change', onMediaChange);
       mqReduced.addEventListener('change', onMediaChange);
 
-      const flushParallax = () => {
+      const flushParallax = (now: number) => {
         rafParallax = null;
-        if (!shouldRun3D() || !isHeroVisible || document.hidden || isPaused) return;
-        post({ type: 'PAPERCRAFT_PARALLAX', ...pendingParallax });
+        if (!shouldRun3D() || !isHeroVisible || document.hidden || isPaused || isScrolling) return;
+        if (now - lastParallaxSent < 36) return; // cap parallax messages to ~28fps
+        lastParallaxSent = now;
+        post({ type: 'PAPERCRAFT_PARALLAX', x: pendingParallax.x, y: pendingParallax.y });
       };
       const scheduleParallax = () => {
-        if (rafParallax !== null || !mounted || !loaded || isPaused) return;
+        if (rafParallax !== null || !mounted || !loaded || isPaused || isScrolling) return;
         rafParallax = requestAnimationFrame(flushParallax);
       };
 
       const onMouseMove = (e: MouseEvent) => {
-        if (!shouldRun3D() || !isHeroVisible) return;
+        if (!shouldRun3D() || !isHeroVisible || isScrolling) return;
         pendingParallax.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
         pendingParallax.y = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
         scheduleParallax();
       };
+
+      // Scroll-pause guard: freeze WebGL during active scroll to give 100% GPU budget to smooth scrolling
       const onScroll = () => {
-        if (!shouldRun3D() || !isHeroVisible) return;
-        const rect = heroSection.getBoundingClientRect();
-        pendingParallax.scroll = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
-        scheduleParallax();
+        if (!shouldRun3D()) return;
+        if (!isScrolling) {
+          isScrolling = true;
+          syncPlayState();
+        }
+        if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
+        scrollResumeTimer = window.setTimeout(() => {
+          scrollResumeTimer = null;
+          isScrolling = false;
+          syncPlayState();
+        }, 180);
       };
 
       window.addEventListener('mousemove', onMouseMove, { passive: true });
@@ -510,6 +563,20 @@ const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
           cancelAnimationFrame(rafParallax);
           rafParallax = null;
         }
+        if (scrollResumeTimer !== null) {
+          window.clearTimeout(scrollResumeTimer);
+          scrollResumeTimer = null;
+        }
+        if (mountDelayTimer !== null) {
+          window.clearTimeout(mountDelayTimer);
+          mountDelayTimer = null;
+        }
+        const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+        if (idleCallbackId !== null && typeof cic === 'function') {
+          cic(idleCallbackId);
+          idleCallbackId = null;
+        }
+        emitHeroCover(false);
         post({ type: 'PAPERCRAFT_PAUSE' });
       };
     }

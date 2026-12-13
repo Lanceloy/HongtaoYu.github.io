@@ -16,42 +16,40 @@ function initAmbientCanvas() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  let width = (canvas.width = window.innerWidth);
-  let height = (canvas.height = window.innerHeight);
+  // Render soft ambient orbs at 0.5x buffer resolution (4x fewer pixels, identical visual softness)
+  const SCALE = 0.5;
+  let width = (canvas.width = Math.max(1, Math.round(window.innerWidth * SCALE)));
+  let height = (canvas.height = Math.max(1, Math.round(window.innerHeight * SCALE)));
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
 
   const mouse = { x: width * 0.65, y: height * 0.35, tx: width * 0.65, ty: height * 0.35 };
   const orbs = [
-    { x: width * 0.2, y: height * 0.25, r: 320, color: 'rgba(95, 118, 135, 0.09)', vx: 0.25, vy: 0.18 },
-    { x: width * 0.78, y: height * 0.3, r: 360, color: 'rgba(184, 159, 141, 0.11)', vx: -0.2, vy: 0.22 },
-    { x: width * 0.5, y: height * 0.75, r: 300, color: 'rgba(110, 133, 119, 0.08)', vx: 0.18, vy: -0.15 },
+    { x: width * 0.2, y: height * 0.25, r: 320 * SCALE, color: 'rgba(95, 118, 135, 0.09)', vx: 0.35 * SCALE, vy: 0.25 * SCALE },
+    { x: width * 0.78, y: height * 0.3, r: 360 * SCALE, color: 'rgba(184, 159, 141, 0.11)', vx: -0.28 * SCALE, vy: 0.3 * SCALE },
+    { x: width * 0.5, y: height * 0.75, r: 300 * SCALE, color: 'rgba(110, 133, 119, 0.08)', vx: 0.25 * SCALE, vy: -0.22 * SCALE },
   ];
 
-  const onMove = (e: MouseEvent) => {
-    mouse.tx = e.clientX;
-    mouse.ty = e.clientY;
-  };
-  const onResize = () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  };
+  // Pause ambient canvas while Hero papercraft covers the top viewport, during active scroll, or in background tabs
+  const hasHeroBg = Boolean(document.getElementById('hero-papercraft-bg'));
+  let heroCovering = hasHeroBg && window.scrollY < window.innerHeight * 0.6;
+  let isScrolling = false;
+  let scrollTimer: number | null = null;
+  let lastFrame = 0;
+  const FRAME_INTERVAL = 1000 / 24;
 
-  window.addEventListener('mousemove', onMove, { passive: true });
-  window.addEventListener('resize', onResize, { passive: true });
-  cleanupCanvasListeners = () => {
-    window.removeEventListener('mousemove', onMove);
-    window.removeEventListener('resize', onResize);
-  };
+  const isPaused = () => document.hidden || isScrolling || heroCovering;
 
-  const render = () => {
+  const drawOnce = () => {
     ctx.clearRect(0, 0, width, height);
-    mouse.x += (mouse.tx - mouse.x) * 0.04;
-    mouse.y += (mouse.ty - mouse.y) * 0.04;
+    mouse.x += (mouse.tx - mouse.x) * 0.06;
+    mouse.y += (mouse.ty - mouse.y) * 0.06;
 
     orbs.forEach((orb, idx) => {
       orb.x += orb.vx;
       orb.y += orb.vy;
-      if (orb.x < -100 || orb.x > width + 100) orb.vx *= -1;
-      if (orb.y < -100 || orb.y > height + 100) orb.vy *= -1;
+      if (orb.x < -60 || orb.x > width + 60) orb.vx *= -1;
+      if (orb.y < -60 || orb.y > height + 60) orb.vy *= -1;
 
       const drawX = idx === 1 ? orb.x * 0.85 + mouse.x * 0.15 : orb.x;
       const drawY = idx === 1 ? orb.y * 0.85 + mouse.y * 0.15 : orb.y;
@@ -64,11 +62,80 @@ function initAmbientCanvas() {
       ctx.arc(drawX, drawY, orb.r, 0, Math.PI * 2);
       ctx.fill();
     });
+  };
 
+  const render = (now: number) => {
+    if (isPaused()) {
+      canvasAnimId = null;
+      return;
+    }
+    if (now - lastFrame >= FRAME_INTERVAL) {
+      lastFrame = now;
+      drawOnce();
+    }
     canvasAnimId = requestAnimationFrame(render);
   };
 
-  render();
+  const syncLoop = () => {
+    if (isPaused()) {
+      if (canvasAnimId !== null) {
+        cancelAnimationFrame(canvasAnimId);
+        canvasAnimId = null;
+      }
+    } else if (canvasAnimId === null) {
+      lastFrame = 0;
+      canvasAnimId = requestAnimationFrame(render);
+    }
+  };
+
+  const onMove = (e: MouseEvent) => {
+    mouse.tx = e.clientX * SCALE;
+    mouse.ty = e.clientY * SCALE;
+  };
+  const onResize = () => {
+    width = canvas.width = Math.max(1, Math.round(window.innerWidth * SCALE));
+    height = canvas.height = Math.max(1, Math.round(window.innerHeight * SCALE));
+    drawOnce();
+  };
+  const onScroll = () => {
+    if (!isScrolling) {
+      isScrolling = true;
+      syncLoop();
+    }
+    if (scrollTimer !== null) window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {
+      scrollTimer = null;
+      isScrolling = false;
+      syncLoop();
+    }, 180);
+  };
+  const onHeroCover = (e: Event) => {
+    const detail = (e as CustomEvent<{ covering?: boolean }>).detail;
+    heroCovering = Boolean(detail?.covering);
+    syncLoop();
+  };
+  const onVisibility = () => syncLoop();
+
+  window.addEventListener('mousemove', onMove, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('papercraft-hero-cover', onHeroCover);
+  document.addEventListener('visibilitychange', onVisibility);
+
+  cleanupCanvasListeners = () => {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('papercraft-hero-cover', onHeroCover);
+    document.removeEventListener('visibilitychange', onVisibility);
+    if (scrollTimer !== null) {
+      window.clearTimeout(scrollTimer);
+      scrollTimer = null;
+    }
+  };
+
+  drawOnce();
+  syncLoop();
 }
 
 export function destroyMotion() {
