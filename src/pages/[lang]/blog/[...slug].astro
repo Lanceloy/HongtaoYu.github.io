@@ -1,120 +1,194 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { SITE_CONFIG } from '../../../data/site';
-import { withBase, type Lang } from '../../../utils/paths';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { CONTENT, SITE_CONFIG } from '../../../data/site';
+import { CASE_STUDIES } from '../../../data/caseStudies';
+import { SUPPORTED_LANGS, withBase, formatDate, type Lang } from '../../../utils/paths';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
   return posts.map((post) => {
     const [lang, ...slugParts] = post.id.split('/');
+    const slug = slugParts.join('/');
+    // Only advertise hreflang alternates for locales where this exact slug exists
+    const availableLangs = SUPPORTED_LANGS.filter((l) =>
+      posts.some((candidate) => candidate.id === `${l}/${slug}`),
+    );
     return {
-      params: { lang, slug: slugParts.join('/') },
-      props: { post },
+      params: { lang, slug },
+      props: { post, availableLangs },
     };
   });
 }
 
 const { lang, slug } = Astro.params as { lang: Lang; slug: string };
-const { post } = Astro.props;
+const { post, availableLangs } = Astro.props;
+const t = CONTENT[lang];
 const { Content, headings } = await render(post);
+
+const allPosts = await getCollection('blog');
+const relatedPosts = allPosts
+  .filter((p) => p.id.startsWith(`${lang}/`) && p.id !== post.id)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
+
+const relatedStudies = CASE_STUDIES.filter((cs) => cs.relatedBlogSlugs.includes(slug)).slice(0, 2);
+
+const coverUrl = post.data.coverImage
+  ? post.data.coverImage.startsWith('http')
+    ? post.data.coverImage
+    : `${SITE_CONFIG.siteUrl}${post.data.coverImage}`
+  : `${SITE_CONFIG.siteUrl}${SITE_CONFIG.avatarPath}`;
 
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: post.data.title,
   description: post.data.description,
+  inLanguage: lang === 'zh' ? 'zh-CN' : lang,
   datePublished: post.data.pubDate.toISOString(),
+  ...(post.data.updatedDate ? { dateModified: post.data.updatedDate.toISOString() } : {}),
   author: {
     '@type': 'Person',
     name: SITE_CONFIG.name,
-    url: `${SITE_CONFIG.siteUrl}/en/`,
+    url: `${SITE_CONFIG.siteUrl}/${lang}/`,
   },
-  image: post.data.coverImage
-    ? post.data.coverImage.startsWith('http')
-      ? post.data.coverImage
-      : `${SITE_CONFIG.siteUrl}${post.data.coverImage}`
-    : `${SITE_CONFIG.siteUrl}${SITE_CONFIG.avatarPath}`,
+  image: coverUrl,
 };
 ---
 
 <BaseLayout
   lang={lang}
-  title={post.data.title}
+  rawTitle={post.data.seoTitle || `${post.data.title} | ${SITE_CONFIG.name}`}
   description={post.data.description}
   canonicalPath={`/blog/${slug}/`}
-  articleSchema={articleSchema}
+  availableLangs={availableLangs}
+  ogImage={post.data.coverImage}
+  ogType="article"
+  extraSchemas={[articleSchema]}
 >
   <div
     id="reading-progress"
-    class="fixed top-16 left-0 right-0 h-[2.5px] bg-emotional origin-left scale-x-0 z-50"
+    class="fixed top-16 left-0 right-0 h-[2px] bg-slateaccent origin-left scale-x-0 z-30 pointer-events-none"
     aria-hidden="true"
   ></div>
 
-  <article class="max-w-5xl mx-auto px-5 md:px-8 pt-12 pb-20">
-    <a
-      href={withBase(`/${lang}/blog/`)}
-      class="inline-flex items-center text-xs font-semibold text-muted hover:text-ink transition-colors mb-8"
-    >
-      ← Back to Journal
-    </a>
+  <article data-reading-article class="max-w-5xl mx-auto px-5 md:px-8 pt-12 pb-20">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t.nav.home, href: `/${lang}/` },
+        { label: t.ui.journalPageTitle, href: `/${lang}/blog/` },
+        { label: post.data.title },
+      ]}
+    />
 
     <header class="max-w-3xl space-y-4 mb-10">
-      <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-rational uppercase tracking-wider">
-        <span>{post.data.category}</span>
-        <span>·</span>
-        <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toISOString().slice(0, 10)}</time>
-        <span>·</span>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        <span class="font-medium text-slateaccent">{post.data.category}</span>
+        <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+          {formatDate(post.data.pubDate, lang)}
+        </time>
         <span>{post.data.readingTime}</span>
       </div>
 
-      <h1 transition:name={`title-${post.id}`} class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">
+      <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">
         {post.data.title}
       </h1>
     </header>
 
     {
       post.data.coverImage && (
-        <div class="rounded-2xl overflow-hidden border border-line mb-12 aspect-[16/8] bg-line/40">
+        <figure class="rounded-lg overflow-hidden border border-hairline mb-12 aspect-[16/8] bg-hairline/40">
           <img
             src={post.data.coverImage.startsWith('http') ? post.data.coverImage : withBase(post.data.coverImage)}
             onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=1200&q=80';"
             alt={post.data.coverAlt}
-            transition:name={`cover-${post.id}`}
+            width="1200"
+            height="600"
+            fetchpriority="high"
+            decoding="async"
             class="w-full h-full object-cover"
           />
-        </div>
+        </figure>
       )
     }
 
     <div class="grid lg:grid-cols-12 gap-12 items-start">
       <div class="lg:col-span-8">
-        <aside class="bg-surface border-l-4 border-rational rounded-r-xl p-5 md:p-6 mb-10 shadow-sm">
-          <div class="text-[11px] font-bold uppercase tracking-widest text-rational mb-1.5">Key Takeaway</div>
-          <p class="text-sm md:text-base font-medium text-ink leading-relaxed">{post.data.answerFirst}</p>
+        <aside aria-label={t.ui.keyTakeaway} class="bg-card border-l-2 border-slateaccent px-6 py-5 mb-10">
+          <div class="text-sm font-semibold text-slateaccent mb-1.5">{t.ui.keyTakeaway}</div>
+          <p class="text-base text-ink leading-relaxed">{post.data.answerFirst}</p>
         </aside>
 
-        <div class="prose prose-slate max-w-none prose-headings:font-serif prose-headings:text-ink prose-p:text-muted prose-p:leading-relaxed prose-blockquote:border-emotional prose-a:text-rational">
+        <div class="prose prose-slate max-w-none prose-headings:font-serif prose-headings:text-ink prose-p:text-muted prose-p:leading-relaxed prose-blockquote:border-slateaccent prose-a:text-slateaccent">
           <Content />
         </div>
       </div>
 
       {
         headings.length > 0 && (
-          <aside class="hidden lg:block lg:col-span-4 sticky top-24 bg-surface/70 border border-line rounded-2xl p-6">
-            <div class="text-xs font-bold uppercase tracking-widest text-ink mb-4">On this page</div>
+          <aside class="hidden lg:block lg:col-span-4 sticky top-24 bg-surface border border-hairline rounded-lg p-6">
+            <h2 class="text-sm font-semibold text-ink mb-4">{t.ui.onThisPage}</h2>
             <ul class="space-y-2.5 text-sm text-muted">
               {headings
                 .filter((h) => h.depth <= 3)
                 .map((h) => (
-                  <li class:list={[h.depth === 3 ? 'pl-4 text-xs' : '']}>
-                    <a href={`#${h.slug}`} class="hover:text-rational transition-colors">
+                  <li class:list={[h.depth === 3 ? 'pl-4' : '']}>
+                    <a href={`#${h.slug}`} class="hover:text-ink transition-colors">
                       {h.text}
                     </a>
                   </li>
                 ))}
             </ul>
           </aside>
+        )
+      }
+    </div>
+
+    <!-- Hub-and-Spoke Footer Links: Related Articles + Related Case Studies -->
+    <div class="mt-16 pt-10 border-t border-hairline grid md:grid-cols-2 gap-10">
+      {
+        relatedPosts.length > 0 && (
+          <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-muted">{t.ui.relatedArticles}</h2>
+            <ul class="space-y-3">
+              {relatedPosts.map((rp) => {
+                const rpSlug = rp.id.split('/').slice(1).join('/');
+                return (
+                  <li>
+                    <a
+                      href={withBase(`/${lang}/blog/${rpSlug}/`)}
+                      class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                    >
+                      {rp.data.title}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        relatedStudies.length > 0 && (
+          <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-muted">{t.ui.relatedWork}</h2>
+            <ul class="space-y-3">
+              {relatedStudies.map((cs) => (
+                <li>
+                  <a
+                    href={withBase(`/${lang}/work/${cs.slug}/`)}
+                    class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                  >
+                    {cs.locales[lang].title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )
       }
     </div>

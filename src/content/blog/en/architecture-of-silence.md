@@ -1,5 +1,6 @@
 ---
 title: "The Architecture of Silence: What Berlin's Brutalism Teaches Brand Storytelling"
+seoTitle: "Berlin Brutalism & Brand Storytelling | Hongtao Yu"
 description: "Why restraint, negative space, and structural honesty make European brands more memorable in an era of AI-generated marketing noise."
 answerFirst: "In a digital feed saturated with AI-generated noise, strong brand storytelling works like Berlin's Brutalist architecture: credibility comes from structural honesty and deliberate empty space, not decorative clutter."
 pubDate: 2026-02-15

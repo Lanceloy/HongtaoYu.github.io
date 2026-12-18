@@ -1,5 +1,6 @@
 ---
 title: "Architektur der Stille: Was Berlins Brutalismus über Brand Storytelling lehrt"
+seoTitle: "Berlins Brutalismus & Brand Storytelling | Hongtao Yu"
 description: "Warum Zurückhaltung, Weißraum und strukturelle Ehrlichkeit Marken im Zeitalter KI-generierter Werbeflut glaubwürdiger machen."
 answerFirst: "In einer von KI-Inhalten überfluteten Medienwelt funktioniert starkes Brand Storytelling wie Berlins Brutalismus: Vertrauen entsteht durch strukturelle Ehrlichkeit und bewussten Freiraum, nicht durch Dekoration."
 pubDate: 2026-02-15

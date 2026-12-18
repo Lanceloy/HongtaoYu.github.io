@@ -1,33 +1,57 @@
 ---
+import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { SITE_CONFIG, CONTENT } from '../data/site';
+import { CASE_STUDIES } from '../data/caseStudies';
 import { withBase, SUPPORTED_LANGS, type Lang } from '../utils/paths';
 
 interface Props {
   lang: Lang;
   title?: string;
+  rawTitle?: string;
   description?: string;
-  canonicalPath?: string;
-  articleSchema?: Record<string, unknown>;
+  canonicalPath?: string; // path after /{lang}, e.g. '/', '/work/', '/blog/slug/'
+  availableLangs?: Lang[];
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  extraSchemas?: Record<string, unknown>[];
 }
 
-const { lang, title, description, canonicalPath = '/', articleSchema } = Astro.props;
+const {
+  lang,
+  title,
+  rawTitle,
+  description,
+  canonicalPath = '/',
+  availableLangs = [...SUPPORTED_LANGS],
+  ogImage,
+  ogType = 'website',
+  extraSchemas = [],
+} = Astro.props;
+
 const t = CONTENT[lang];
-const pageTitle = title ? `${title} | ${SITE_CONFIG.name}` : t.metaTitle;
+const pageTitle = rawTitle || (title ? `${title} | ${SITE_CONFIG.name}` : t.metaTitle);
 const pageDesc = description || t.metaDesc;
 const htmlLang = lang === 'zh' ? 'zh-CN' : lang;
 
 const cleanSubPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-const fullUrl = `${SITE_CONFIG.siteUrl}/${lang}${cleanSubPath}`;
+const normalizedSubPath = cleanSubPath.endsWith('/') ? cleanSubPath : `${cleanSubPath}/`;
+const fullUrl = `${SITE_CONFIG.siteUrl}/${lang}${normalizedSubPath}`;
+
+const resolvedOgImage = ogImage
+  ? ogImage.startsWith('http')
+    ? ogImage
+    : `${SITE_CONFIG.siteUrl}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`
+  : `${SITE_CONFIG.siteUrl}${SITE_CONFIG.avatarPath}`;
 
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: SITE_CONFIG.name,
-  jobTitle: 'Marketing Strategy & International Management Specialist',
-  url: `${SITE_CONFIG.siteUrl}/en/`,
+  jobTitle: t.personJobTitle,
+  url: `${SITE_CONFIG.siteUrl}/${lang}/`,
   email: `mailto:${SITE_CONFIG.email}`,
-  description: CONTENT.en.metaDesc,
+  description: t.personDescription,
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Düsseldorf',
@@ -38,53 +62,87 @@ const personSchema = {
     { '@type': 'CollegeOrUniversity', name: 'University of Bologna' },
     { '@type': 'CollegeOrUniversity', name: 'East China University of Science and Technology' },
   ],
-  award: 'Valedictorian / Major de promotion — Triple Master in International Management (MIEX)',
+  award: 'Valedictorian / Major de promotion, Triple Master in International Management (MIEX)',
   knowsLanguage: ['Chinese', 'English', 'German'],
   knowsAbout: [
     'Brand Marketing',
-    'International Management',
-    'Generative AI Marketing',
-    'E-commerce Operations',
     'Shopper Marketing',
-    'SEO & GEO',
+    'Retail Operations',
+    'International Management',
+    'E-Commerce Operations',
+    'Generative AI Marketing',
   ],
   sameAs: [SITE_CONFIG.linkedin, SITE_CONFIG.github],
 };
+
+const navLinks = [
+  { href: withBase(`/${lang}/work/`), label: t.nav.work, active: normalizedSubPath.startsWith('/work/') },
+  { href: withBase(`/${lang}/blog/`), label: t.nav.journal, active: normalizedSubPath.startsWith('/blog/') },
+  { href: withBase(`/${lang}/about/`), label: t.nav.about, active: normalizedSubPath.startsWith('/about/') },
+  { href: withBase(`/${lang}/#contact`), label: t.nav.contact, active: false },
+];
+
+function getLocaleSwitchHref(targetLang: Lang): string {
+  if (availableLangs.includes(targetLang)) {
+    return withBase(`/${targetLang}${normalizedSubPath}`);
+  }
+  if (normalizedSubPath.startsWith('/blog/')) {
+    return withBase(`/${targetLang}/blog/`);
+  }
+  if (normalizedSubPath.startsWith('/work/')) {
+    return withBase(`/${targetLang}/work/`);
+  }
+  return withBase(`/${targetLang}/`);
+}
 ---
 
 <!doctype html>
-<html lang={htmlLang} class="scroll-smooth">
+<html lang={htmlLang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="google-site-verification" content="ta6i_SKDf5GRtX71c9RYl5s15B7KWOY2Jm77RoHN5xo" />
+    {
+      SITE_CONFIG.googleSiteVerification && (
+        <meta name="google-site-verification" content={SITE_CONFIG.googleSiteVerification} />
+      )
+    }
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="content-language" content={htmlLang} />
+    <meta name="theme-color" content="#F5F2EC" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <link rel="canonical" href={fullUrl} />
 
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235F7687'/><text x='32' y='43' font-family='Georgia,serif' font-size='28' fill='%23F6F4EF' text-anchor='middle' font-weight='600'>HY</text></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2317181A'/><text x='32' y='43' font-family='Georgia,serif' font-size='27' fill='%23F5F2EC' text-anchor='middle' font-weight='600'>HY</text></svg>"
     />
 
     {
-      SUPPORTED_LANGS.map((l) => (
-        <link rel="alternate" hreflang={l === 'zh' ? 'zh-CN' : l} href={`${SITE_CONFIG.siteUrl}/${l}${cleanSubPath}`} />
+      availableLangs.map((l) => (
+        <link
+          rel="alternate"
+          hreflang={l === 'zh' ? 'zh-CN' : l}
+          href={`${SITE_CONFIG.siteUrl}/${l}${normalizedSubPath}`}
+        />
       ))
     }
-    <link rel="alternate" hreflang="x-default" href={`${SITE_CONFIG.siteUrl}/en${cleanSubPath}`} />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={`${SITE_CONFIG.siteUrl}/${availableLangs.includes('en') ? 'en' : availableLangs[0]}${normalizedSubPath}`}
+    />
 
-    <meta property="og:type" content={articleSchema ? 'article' : 'website'} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={fullUrl} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
-    <meta property="og:image" content={`${SITE_CONFIG.siteUrl}${SITE_CONFIG.avatarPath}`} />
+    <meta property="og:image" content={resolvedOgImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     {
@@ -97,7 +155,7 @@ const personSchema = {
     }
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
-    {articleSchema && <script is:inline type="application/ld+json" set:html={JSON.stringify(articleSchema)} />}
+    {extraSchemas.map((schema) => <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />)}
 
     <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE_CONFIG.ga4Id}`}></script>
     <script is:inline define:vars={{ ga4Id: SITE_CONFIG.ga4Id }}>
@@ -112,37 +170,150 @@ const personSchema = {
     <ClientRouter />
   </head>
 
-  <body class="bg-canvas text-ink font-sans antialiased selection:bg-emotional/30 selection:text-ink overflow-x-hidden">
-    <canvas id="morandi-canvas" class="fixed inset-0 -z-10 pointer-events-none opacity-90" aria-hidden="true"></canvas>
+  <body class="bg-paper text-ink font-sans antialiased selection:bg-slateaccent/15 selection:text-ink overflow-x-hidden">
+    <!-- Accessible Skip Link -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-md focus:bg-ink focus:text-paper focus:text-sm focus:font-medium"
+    >
+      {t.skipToContent}
+    </a>
 
-    <header class="sticky top-0 z-50 bg-canvas/80 backdrop-blur-md border-b border-line/80">
+    <!-- Primary Header: Brand left, 4 clean links, locale switcher, CV CTA rightmost -->
+    <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-hairline">
       <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
         <a
           href={withBase(`/${lang}/`)}
-          class="font-serif text-xl font-semibold tracking-tight text-ink hover:text-rational transition-colors"
+          translate="no"
+          class="font-serif text-xl font-semibold text-ink hover:text-slateaccent transition-colors shrink-0"
         >
-          Hongtao Yu<span class="text-emotional">.</span>
+          Hongtao Yu
         </a>
 
-        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted">
-          <a href={withBase(`/${lang}/#capabilities`)} class="hover:text-ink transition-colors">{t.nav.capabilities}</a>
-          <a href={withBase(`/${lang}/#experience`)} class="hover:text-ink transition-colors">{t.nav.experience}</a>
-          <a href={withBase(`/${lang}/#projects`)} class="hover:text-ink transition-colors">{t.nav.projects}</a>
-          <a href={withBase(`/${lang}/blog/`)} class="hover:text-ink transition-colors">{t.nav.blog}</a>
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8 text-base text-muted">
+          {
+            navLinks.map((item) => (
+              <a
+                href={item.href}
+                aria-current={item.active ? 'page' : undefined}
+                class:list={[
+                  'py-1 transition-colors',
+                  item.active
+                    ? 'text-ink font-semibold underline decoration-slateaccent decoration-2 underline-offset-8'
+                    : 'hover:text-ink',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
         </nav>
 
-        <div class="flex items-center gap-3">
-          <div
-            class="flex items-center rounded-full border border-line bg-surface/70 p-0.5 text-xs font-medium"
-            aria-label="Language Switcher"
+        <div class="flex items-center gap-2.5">
+          <nav
+            aria-label="Language"
+            class="hidden sm:flex items-center border border-hairline rounded-md bg-surface p-0.5 text-sm"
           >
             {
               SUPPORTED_LANGS.map((l) => (
                 <a
-                  href={withBase(`/${l}${cleanSubPath.startsWith('/blog/') ? '/blog/' : '/'}`)}
+                  href={getLocaleSwitchHref(l)}
+                  hreflang={l === 'zh' ? 'zh-CN' : l}
+                  aria-current={l === lang ? 'page' : undefined}
                   class:list={[
-                    'px-2.5 py-1 rounded-full transition-colors uppercase',
-                    l === lang ? 'bg-ink text-canvas' : 'text-muted hover:text-ink',
+                    'px-2.5 py-1 rounded transition-colors uppercase font-medium',
+                    l === lang ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
+                  ]}
+                >
+                  {l}
+                </a>
+              ))
+            }
+          </nav>
+
+          <a
+            href={withBase(SITE_CONFIG.cvPdfPath)}
+            download="Hongtao_Yu_CV_2026.pdf"
+            class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-ink text-paper text-sm font-medium hover:bg-slateaccent transition-colors shrink-0"
+          >
+            {t.nav.downloadCv}
+          </a>
+
+          <!-- Mobile Drawer Trigger -->
+          <button
+            id="mobile-menu-open"
+            type="button"
+            aria-label={t.menuOpenLabel}
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-hairline bg-surface text-ink hover:border-ink transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Accessible Mobile Navigation Drawer -->
+    <div
+      id="mobile-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Navigation"
+      hidden
+      class="fixed inset-0 z-50 md:hidden bg-paper overflow-y-auto overscroll-contain"
+    >
+      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between border-b border-hairline">
+        <a href={withBase(`/${lang}/`)} translate="no" class="font-serif text-xl font-semibold text-ink">
+          Hongtao Yu
+        </a>
+        <button
+          id="mobile-menu-close"
+          type="button"
+          aria-label={t.menuCloseLabel}
+          class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-hairline bg-surface text-ink hover:border-ink transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 6l12 12M18 6l-12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-8 space-y-8">
+        <nav aria-label="Mobile Primary" class="flex flex-col divide-y divide-hairline border-y border-hairline">
+          {
+            navLinks.map((item) => (
+              <a
+                href={item.href}
+                data-mobile-link
+                aria-current={item.active ? 'page' : undefined}
+                class:list={[
+                  'py-4 text-lg transition-colors',
+                  item.active ? 'text-ink font-semibold' : 'text-muted hover:text-ink',
+                ]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="space-y-3">
+          <div class="text-sm font-medium text-muted">Language</div>
+          <div class="flex gap-2">
+            {
+              SUPPORTED_LANGS.map((l) => (
+                <a
+                  href={getLocaleSwitchHref(l)}
+                  hreflang={l === 'zh' ? 'zh-CN' : l}
+                  aria-current={l === lang ? 'page' : undefined}
+                  class:list={[
+                    'px-4 py-2 rounded-md border text-sm font-medium uppercase transition-colors',
+                    l === lang
+                      ? 'bg-ink text-paper border-ink'
+                      : 'bg-surface text-ink border-hairline hover:border-ink',
                   ]}
                 >
                   {l}
@@ -150,98 +321,176 @@ const personSchema = {
               ))
             }
           </div>
-
-          <a
-            href={withBase(SITE_CONFIG.cvPdfPath)}
-            download="Hongtao_Yu_CV_2026.pdf"
-            title={t.nav.cvTooltip}
-            data-magnetic
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-ink text-canvas text-xs md:text-sm font-medium hover:bg-rational transition-colors shadow-sm"
-          >
-            <span>{t.nav.downloadCv}</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-          </a>
         </div>
-      </div>
-    </header>
 
-    <main>
+        <a
+          href={withBase(SITE_CONFIG.cvPdfPath)}
+          download="Hongtao_Yu_CV_2026.pdf"
+          class="block w-full text-center px-5 py-3 rounded-md bg-ink text-paper text-base font-medium hover:bg-slateaccent transition-colors"
+        >
+          {t.hero.primaryCta}
+        </a>
+      </div>
+    </div>
+
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
 
-    <footer class="border-t border-line bg-surface/50 mt-24">
-      <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 flex flex-col md:flex-row justify-between items-start md:items-end gap-10">
-        <div class="max-w-xl space-y-3">
-          <h2 class="font-serif text-3xl md:text-4xl text-ink leading-tight">{t.footer.heading}</h2>
-          <p class="text-sm text-muted">{t.footer.sub}</p>
+    <!-- Structured 3-Column Footer -->
+    <footer class="border-t border-hairline bg-surface mt-24">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 py-14 grid gap-10 md:grid-cols-12">
+        <div class="md:col-span-4 space-y-3">
+          <a href={withBase(`/${lang}/`)} translate="no" class="font-serif text-xl font-semibold text-ink">
+            Hongtao Yu
+          </a>
+          <p class="text-sm text-muted leading-relaxed">{t.footer.imprintSummary}</p>
+          <p class="text-xs text-subtle leading-relaxed">{t.footer.legalNote}</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <button
-            id="copy-email-btn"
-            data-email={SITE_CONFIG.email}
-            data-label={t.footer.copyEmail}
-            data-copied={t.footer.copied}
-            class="px-4 py-2.5 rounded-full border border-line bg-surface text-sm font-medium text-ink hover:border-ink transition-colors"
-          >
-            {t.footer.copyEmail} ({SITE_CONFIG.email})
-          </button>
-          <a
-            href={SITE_CONFIG.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-4 py-2.5 rounded-full border border-line bg-surface text-sm font-medium text-ink hover:border-rational hover:text-rational transition-colors"
-          >
-            LinkedIn ↗
-          </a>
-          <a
-            href={withBase(SITE_CONFIG.cvPdfPath)}
-            download="Hongtao_Yu_CV_2026.pdf"
-            class="px-5 py-2.5 rounded-full bg-ink text-canvas text-sm font-medium hover:bg-rational transition-colors"
-          >
-            {t.nav.downloadCv} ↓
-          </a>
+        <div class="md:col-span-2 space-y-3">
+          <h2 class="text-sm font-semibold text-ink">{t.footer.colNav}</h2>
+          <ul class="space-y-2 text-sm text-muted">
+            <li><a href={withBase(`/${lang}/`)} class="hover:text-ink transition-colors">{t.nav.home}</a></li>
+            <li><a href={withBase(`/${lang}/work/`)} class="hover:text-ink transition-colors">{t.nav.work}</a></li>
+            <li><a href={withBase(`/${lang}/blog/`)} class="hover:text-ink transition-colors">{t.nav.journal}</a></li>
+            <li><a href={withBase(`/${lang}/about/`)} class="hover:text-ink transition-colors">{t.nav.about}</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <h2 class="text-sm font-semibold text-ink">{t.footer.colWork}</h2>
+          <ul class="space-y-2 text-sm text-muted">
+            {
+              CASE_STUDIES.map((cs) => (
+                <li>
+                  <a href={withBase(`/${lang}/work/${cs.slug}/`)} class="hover:text-ink transition-colors">
+                    {cs.locales[lang].title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="md:col-span-2 space-y-3">
+          <h2 class="text-sm font-semibold text-ink">{t.footer.colResources}</h2>
+          <ul class="space-y-2 text-sm text-muted">
+            <li>
+              <a href={withBase(SITE_CONFIG.cvPdfPath)} download="Hongtao_Yu_CV_2026.pdf" class="hover:text-ink transition-colors">
+                {t.nav.downloadCv} ({t.nav.cvNote})
+              </a>
+            </li>
+            <li>
+              <a href={SITE_CONFIG.linkedin} target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a href={withBase('/llms.txt')} class="hover:text-ink transition-colors">llms.txt</a>
+            </li>
+            <li>
+              <a href={withBase('/sitemap-index.xml')} class="hover:text-ink transition-colors">Sitemap</a>
+            </li>
+          </ul>
         </div>
       </div>
-      <div class="max-w-6xl mx-auto px-5 md:px-8 py-6 border-t border-line/60 flex flex-col sm:flex-row justify-between items-center text-xs text-muted gap-2">
-        <span>© {new Date().getFullYear()} {SITE_CONFIG.name} · Düsseldorf, Germany</span>
-        <div class="flex gap-4">
-          <a href={withBase('/llms.txt')} class="hover:text-ink transition-colors">llms.txt (AI Index)</a>
-          <a href={withBase('/sitemap-index.xml')} class="hover:text-ink transition-colors">Sitemap</a>
+
+      <div class="border-t border-hairline">
+        <div class="max-w-6xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-subtle">
+          <span>© 2026 {SITE_CONFIG.name}</span>
+          <span>{t.ui.cvFormatNote}</span>
         </div>
       </div>
     </footer>
 
+    <!-- Lightweight, zero-layout-thrashing UI interactions -->
     <script>
-      import { initMotion, destroyMotion } from '../scripts/motion';
+      function initSiteUI() {
+        // 1. Mobile drawer with Escape handling and focus restoration
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+        const drawer = document.getElementById('mobile-drawer');
 
-      function bindCopyEmail() {
-        const btn = document.getElementById('copy-email-btn');
-        if (!btn) return;
-        btn.addEventListener('click', async () => {
-          const email = btn.dataset.email || '';
-          try {
-            await navigator.clipboard.writeText(email);
-            btn.textContent = btn.dataset.copied || 'Copied!';
-            setTimeout(() => {
-              btn.textContent = `${btn.dataset.label} (${email})`;
-            }, 2000);
-          } catch {
-            window.location.href = `mailto:${email}`;
-          }
+        if (openBtn && closeBtn && drawer && !openBtn.dataset.bound) {
+          openBtn.dataset.bound = '1';
+
+          const openDrawer = () => {
+            drawer.hidden = false;
+            openBtn.setAttribute('aria-expanded', 'true');
+            document.body.style.overflow = 'hidden';
+            closeBtn.focus();
+          };
+
+          const closeDrawer = (restoreFocus = true) => {
+            drawer.hidden = true;
+            openBtn.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+            if (restoreFocus) openBtn.focus();
+          };
+
+          openBtn.addEventListener('click', openDrawer);
+          closeBtn.addEventListener('click', () => closeDrawer(true));
+          drawer.querySelectorAll('[data-mobile-link]').forEach((link) => {
+            link.addEventListener('click', () => closeDrawer(false));
+          });
+
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !drawer.hidden) {
+              closeDrawer(true);
+            }
+          });
+        }
+
+        // 2. Copy email button with accessible aria-live announcement
+        document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+          if (btn.dataset.bound) return;
+          btn.dataset.bound = '1';
+          btn.addEventListener('click', async () => {
+            const email = btn.dataset.email || '';
+            const statusId = btn.dataset.statusId || '';
+            const statusEl = statusId ? document.getElementById(statusId) : null;
+            const defaultText = btn.dataset.label || 'Copy email';
+            const copiedText = btn.dataset.copied || 'Email copied';
+            const failedText = btn.dataset.failed || 'Copy failed';
+
+            try {
+              await navigator.clipboard.writeText(email);
+              btn.textContent = copiedText;
+              if (statusEl) statusEl.textContent = `${copiedText}: ${email}`;
+              window.setTimeout(() => {
+                btn.textContent = defaultText;
+              }, 2400);
+            } catch {
+              if (statusEl) statusEl.textContent = failedText;
+            }
+          });
         });
+
+        // 3. Reading progress bar (compositor-only transform: scaleX, respects reduced motion)
+        const progressBar = document.getElementById('reading-progress');
+        const article = document.querySelector('article[data-reading-article]');
+        if (progressBar && article && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          let ticking = false;
+          const updateProgress = () => {
+            const rect = article.getBoundingClientRect();
+            const total = Math.max(1, article.scrollHeight - window.innerHeight);
+            const passed = Math.min(total, Math.max(0, -rect.top));
+            progressBar.style.transform = `scaleX(${passed / total})`;
+            ticking = false;
+          };
+          const onScroll = () => {
+            if (!ticking) {
+              ticking = true;
+              window.requestAnimationFrame(updateProgress);
+            }
+          };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          updateProgress();
+        }
       }
 
-      document.addEventListener('astro:page-load', () => {
-        initMotion();
-        bindCopyEmail();
-      });
-
-      document.addEventListener('astro:before-swap', () => {
-        destroyMotion();
-      });
+      document.addEventListener('astro:page-load', initSiteUI);
     </script>
   </body>
 </html>

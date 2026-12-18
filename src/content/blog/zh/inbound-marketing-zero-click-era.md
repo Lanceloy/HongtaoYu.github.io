@@ -1,5 +1,6 @@
 ---
 title: "Inbound Marketing：零点击时代，集客营销正在告别“信息差套利”"
+seoTitle: "零点击时代的集客营销与 GEO 演进 | 于洪涛"
 description: "探讨 AI 答案引擎冲击下，经典 Inbound Marketing 漏斗为何失灵，以及集客营销如何向信息增益、开源内容与心智预装演进。"
 answerFirst: "AI 答案引擎终结的并非 Inbound Marketing 本身，而是依赖搬运公开常识的“信息差套利”。在零点击与 GEO 时代，集客营销正转向三个核心方向：提供不可替代的一手信息增益、打破平庸内容的表单锁门，以及接纳发生在归因报表之外的心智预装。"
 pubDate: 2026-11-20

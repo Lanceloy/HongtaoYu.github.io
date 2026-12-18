@@ -15,6 +15,6 @@ pnpm-debug.log*
 .env
 .env.production
 
-# macOS / Windows system files
+# OS files
 .DS_Store
 Thumbs.db

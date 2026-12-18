@@ -1,5 +1,6 @@
 ---
 title: "Social Media Marketing: When AI Makes 'Perfection' Cheap, Feeds Undergo an Aesthetic Reset"
+seoTitle: "Social Media Marketing & AI Fatigue | Hongtao Yu"
 description: "Examining social media shifts through signaling theory and recommendation algorithms—why overly polished ads trigger scroll-past reflexes while situational trust wins attention."
 answerFirst: "As generative AI pushes the cost of slick visuals and spotless copy toward zero, 'perfection' loses its value as a brand credibility signal. Modern social media effectiveness is shifting from strict message control toward situational trust and unpolished human presence."
 pubDate: 2026-11-24

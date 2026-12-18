@@ -5,6 +5,7 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
+    seoTitle: z.string().optional(),
     description: z.string(),
     answerFirst: z.string(),
     pubDate: z.coerce.date(),
@@ -13,7 +14,7 @@ const blog = defineCollection({
     tags: z.array(z.string()).default([]),
     coverImage: z.string().optional(),
     coverAlt: z.string().default('Article cover image'),
-    readingTime: z.string().default('3 min read'),
+    readingTime: z.string().default('4 min read'),
   }),
 });
 

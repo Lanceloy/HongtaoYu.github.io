@@ -1,5 +1,6 @@
 ---
 title: "B2B-Marketing in der internationalen Logistik: Warum ‚blaue Globen und Frachtflugzeuge‘ in Europa kaum noch überzeugen"
+seoTitle: "B2B-Marketing in der Logistik in Europa | Hongtao Yu"
 description: "Ein Blick auf die Vertrauenslücke im europäischen Logistik-Marketing – und weshalb Transparenz und Planungssicherheit stärker wirken als reine Kapazitätsversprechen."
 answerFirst: "Im europäischen B2B-Logistikmarkt entscheidet selten der letzte Prozentpunkt beim Frachtpreis, sondern das asymmetrische Ausfallrisiko. Wer Marketing von bloßen Größenversprechen (Capacity Marketing) hin zu sichtbarem Risikomanagement und echter Planungssicherheit verschiebt, gewinnt deutlich nachhaltigeres Vertrauen."
 pubDate: 2026-11-28

@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { CONTENT, SITE_CONFIG } from '../../../data/site';
+import { CASE_STUDIES, type CaseStudy } from '../../../data/caseStudies';
+import { SUPPORTED_LANGS, withBase, type Lang } from '../../../utils/paths';
+
+export function getStaticPaths() {
+  const paths: { params: { lang: Lang; slug: string }; props: { study: CaseStudy } }[] = [];
+  for (const lang of SUPPORTED_LANGS) {
+    for (const study of CASE_STUDIES) {
+      paths.push({ params: { lang, slug: study.slug }, props: { study } });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const { study } = Astro.props;
+const t = CONTENT[lang];
+const data = study.locales[lang];
+
+const allPosts = await getCollection('blog');
+const relatedPosts = allPosts.filter(
+  (p) => p.id.startsWith(`${lang}/`) && study.relatedBlogSlugs.includes(p.id.split('/').slice(1).join('/')),
+);
+const otherStudies = CASE_STUDIES.filter((cs) => cs.slug !== study.slug).slice(0, 2);
+
+const creativeWorkSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: data.title,
+  description: data.description,
+  inLanguage: lang === 'zh' ? 'zh-CN' : lang,
+  dateCreated: study.year,
+  author: {
+    '@type': 'Person',
+    name: SITE_CONFIG.name,
+    url: `${SITE_CONFIG.siteUrl}/${lang}/`,
+  },
+};
+
+const sectionLabels = {
+  en: { context: 'Context', approach: 'What I did', results: 'Measured outcomes', reflection: 'Key takeaway', tools: 'Tools and methods' },
+  de: { context: 'Ausgangslage', approach: 'Vorgehen', results: 'Ergebnisse', reflection: 'Einordnung', tools: 'Werkzeuge und Methoden' },
+  zh: { context: '项目背景', approach: '执行与方法', results: '关键结果', reflection: '复盘思考', tools: '使用工具与方法' },
+}[lang];
+---
+
+<BaseLayout
+  lang={lang}
+  rawTitle={data.seoTitle}
+  description={data.description}
+  canonicalPath={`/work/${study.slug}/`}
+  extraSchemas={[creativeWorkSchema]}
+>
+  <article class="max-w-5xl mx-auto px-5 md:px-8 pt-12 pb-20">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t.nav.home, href: `/${lang}/` },
+        { label: t.ui.workPageTitle, href: `/${lang}/work/` },
+        { label: data.title },
+      ]}
+    />
+
+    <header class="max-w-3xl space-y-4 pb-10 border-b border-hairline">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+        <span class="font-medium text-slateaccent">{data.categoryLabel}</span>
+        <span>{study.organization}</span>
+        <span>{study.location}</span>
+        <span class="tabular-nums">{study.year}</span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">{data.title}</h1>
+      <p class="text-lg font-medium text-ink leading-relaxed">{data.headlineOutcome}</p>
+    </header>
+
+    <div class="py-12 grid lg:grid-cols-12 gap-12 items-start">
+      <div class="lg:col-span-8 space-y-10">
+        <section class="space-y-3">
+          <h2 class="font-serif text-2xl text-ink">{sectionLabels.context}</h2>
+          <p class="text-base text-muted leading-relaxed">{data.context}</p>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="font-serif text-2xl text-ink">{sectionLabels.approach}</h2>
+          <ul class="space-y-3 text-base text-muted list-disc pl-5 leading-relaxed">
+            {data.approach.map((step) => <li>{step}</li>)}
+          </ul>
+        </section>
+
+        <section class="bg-card border border-hairline rounded-lg p-6 space-y-2">
+          <h2 class="text-sm font-semibold text-slateaccent">{sectionLabels.reflection}</h2>
+          <p class="text-base text-ink leading-relaxed">{data.reflection}</p>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-4 space-y-8">
+        <div class="bg-surface border border-hairline rounded-lg p-6 space-y-4">
+          <h2 class="text-sm font-semibold text-ink">{sectionLabels.results}</h2>
+          <dl class="divide-y divide-hairline">
+            {
+              data.results.map((r) => (
+                <div class="py-3 first:pt-0 last:pb-0 space-y-1">
+                  <dt class="font-serif text-2xl text-ink tabular-nums">{r.metric}</dt>
+                  <dd class="text-sm text-muted leading-snug">{r.detail}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="bg-surface border border-hairline rounded-lg p-6 space-y-3">
+          <h2 class="text-sm font-semibold text-ink">{sectionLabels.tools}</h2>
+          <ul class="flex flex-wrap gap-2">
+            {
+              data.tools.map((tool) => (
+                <li class="px-2.5 py-1 rounded bg-card border border-hairline text-xs font-medium text-ink">
+                  {tool}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Hub-and-Spoke Internal Linking: Related Journal Articles + Other Case Studies -->
+    <div class="pt-10 border-t border-hairline grid md:grid-cols-2 gap-10">
+      {
+        relatedPosts.length > 0 && (
+          <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-muted">{t.ui.relatedArticles}</h2>
+            <ul class="space-y-3">
+              {relatedPosts.map((p) => {
+                const slug = p.id.split('/').slice(1).join('/');
+                return (
+                  <li>
+                    <a
+                      href={withBase(`/${lang}/blog/${slug}/`)}
+                      class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                    >
+                      {p.data.title}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )
+      }
+
+      <div class="space-y-4">
+        <h2 class="text-sm font-semibold text-muted">{t.ui.relatedWork}</h2>
+        <ul class="space-y-3">
+          {
+            otherStudies.map((other) => (
+              <li>
+                <a
+                  href={withBase(`/${lang}/work/${other.slug}/`)}
+                  class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                >
+                  {other.locales[lang].title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

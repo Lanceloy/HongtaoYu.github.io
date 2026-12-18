@@ -1,17 +1,37 @@
 ---
-import { withBase } from '../utils/paths';
+import { SITE_CONFIG } from '../data/site';
+import { withBase, SUPPORTED_LANGS } from '../utils/paths';
+
 const target = withBase('/en/');
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="google-site-verification" content="ta6i_SKDf5GRtX71c9RYl5s15B7KWOY2Jm77RoHN5xo" />
+    {
+      SITE_CONFIG.googleSiteVerification && (
+        <meta name="google-site-verification" content={SITE_CONFIG.googleSiteVerification} />
+      )
+    }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F5F2EC" />
     <meta http-equiv="refresh" content={`0;url=${target}`} />
-    <link rel="canonical" href="https://lanceloy.github.io/HongtaoYu.github.io/en/" />
-    <title>Hongtao Yu | Redirecting...</title>
+    <link rel="canonical" href={`${SITE_CONFIG.siteUrl}/en/`} />
+    {
+      SUPPORTED_LANGS.map((l) => (
+        <link rel="alternate" hreflang={l === 'zh' ? 'zh-CN' : l} href={`${SITE_CONFIG.siteUrl}/${l}/`} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={`${SITE_CONFIG.siteUrl}/en/`} />
+    <title>Hongtao Yu | Portfolio</title>
   </head>
-  <body>
-    <p>Redirecting to <a href={target}>English Portfolio</a>...</p>
+  <body style="font-family: system-ui, sans-serif; background: #F5F2EC; color: #17181A; padding: 2rem;">
+    <p>Redirecting to the English portfolio…</p>
+    <p>
+      <a href={withBase('/en/')}>English</a> ·
+      <a href={withBase('/de/')}>Deutsch</a> ·
+      <a href={withBase('/zh/')}>中文</a>
+    </p>
   </body>
 </html>

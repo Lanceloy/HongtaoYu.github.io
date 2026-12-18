@@ -1,5 +1,6 @@
 ---
 title: "Inbound Marketing in der Zero-Click-Ära: Abschied von der Informations-Arbitrage"
+seoTitle: "Inbound Marketing in der Zero-Click-Ära | Hongtao Yu"
 description: "Warum KI-Antwortmaschinen klassische SEO-Funnels verändern – und wie sich Inbound Marketing über Information Gain, offene Inhalte und Vertrauen vor dem Klick neu erfindet."
 answerFirst: "KI-Antwortmaschinen beenden nicht das Inbound Marketing selbst, sondern das Geschäftsmodell reiner Informations-Arbitrage mit austauschbaren Grundlagenartikeln. Zukunftsfähiges Inbound setzt auf echten Information Gain, offene Fachinhalte ohne unnötige Formularschranken und Markenvertrauen jenseits linearer Attributionsmodelle."
 pubDate: 2026-11-20

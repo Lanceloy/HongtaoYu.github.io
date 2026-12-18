@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CONTENT, SITE_CONFIG } from '../../data/site';
-import { SUPPORTED_LANGS, withBase, type Lang } from '../../utils/paths';
+import { CASE_STUDIES } from '../../data/caseStudies';
+import { SUPPORTED_LANGS, withBase, formatDate, type Lang } from '../../utils/paths';
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
@@ -11,580 +12,399 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: Lang };
 const t = CONTENT[lang];
 
+const featuredCase = CASE_STUDIES[0];
+const otherCases = CASE_STUDIES.slice(1);
+
 const allPosts = await getCollection('blog');
-let langPosts = allPosts.filter((p) => p.id.startsWith(`${lang}/`));
-let isFallbackLang = false;
-if (langPosts.length === 0) {
-  langPosts = allPosts.filter((p) => p.id.startsWith('en/'));
-  isFallbackLang = true;
-}
-const latestPosts = langPosts
+const latestPosts = allPosts
+  .filter((p) => p.id.startsWith(`${lang}/`))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+  .slice(0, 4);
 
-const accentColorMap = {
-  rational: 'border-rational text-rational',
-  growth: 'border-growth text-growth',
-  emotional: 'border-emotional text-emotional',
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: `${SITE_CONFIG.name} Portfolio`,
+  url: `${SITE_CONFIG.siteUrl}/${lang}/`,
+  inLanguage: lang === 'zh' ? 'zh-CN' : lang,
 };
-
-const heroSceneSrc = withBase('/assets/papercraft-hero/index.html');
-const heroFallbackSrc = withBase('/assets/hero-paper-fallback.webp');
 ---
 
-<BaseLayout lang={lang} canonicalPath="/">
-  <section id="about" class="relative overflow-hidden">
-    <div
-      id="hero-papercraft-bg"
-      class="hero-papercraft-bg absolute inset-0 z-0 pointer-events-none select-none overflow-hidden bg-canvas"
-      aria-hidden="true"
-    >
-      <img
-        src={heroFallbackSrc}
-        alt=""
-        width="1024"
-        height="640"
-        loading="eager"
-        decoding="async"
-        class="absolute inset-0 w-full h-full object-cover object-[78%_center] md:object-center opacity-80 md:opacity-95"
-      />
-      <iframe
-        id="hero-papercraft-iframe"
-        data-src={heroSceneSrc}
-        title="Minimalist architectural papercraft background"
-        tabindex="-1"
-        aria-hidden="true"
-        loading="eager"
-        class="absolute inset-0 w-full h-full border-0 opacity-0 transition-opacity duration-700 pointer-events-none"
-      ></iframe>
-      <div class="hero-papercraft-veil absolute inset-0 pointer-events-none"></div>
-    </div>
-
-    <div class="relative z-10 max-w-6xl mx-auto px-5 md:px-8 pt-14 md:pt-20 pb-16">
-    <div class="grid lg:grid-cols-12 gap-12 items-center">
+<BaseLayout lang={lang} canonicalPath="/" extraSchemas={[websiteSchema]}>
+  <!-- SECTION 1: Opening (clear in 3 seconds, single dominant typographic & photographic pair) -->
+  <section aria-labelledby="hero-heading" class="max-w-6xl mx-auto px-5 md:px-8 pt-12 md:pt-20 pb-16">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
       <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
-        <div
-          data-reveal="hero"
-          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-growth/40 bg-growth/10 text-growth text-xs font-semibold tracking-wide"
-        >
-          <span class="w-2 h-2 rounded-full bg-growth animate-pulse"></span>
-          <span>{t.hero.badge}</span>
-        </div>
+        <p class="text-sm font-medium text-muted">{t.hero.locationLine}</p>
 
-        <h1 data-reveal="hero" class="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.08] tracking-tight text-ink">
-          {t.hero.titlePart1}{' '}
-          <span class="italic text-rational">{t.hero.titleHighlight1}</span>{' '}
-          {t.hero.titleConnector}{' '}
-          <span class="italic text-emotional">{t.hero.titleHighlight2}</span>
+        <h1 id="hero-heading" class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.1] tracking-tight text-ink">
+          {t.hero.headline}
         </h1>
 
-        <p data-reveal="hero" class="text-base md:text-lg text-muted leading-relaxed max-w-2xl">
+        <p class="text-base md:text-lg text-muted leading-relaxed max-w-[60ch]">
           {t.hero.intro}
         </p>
 
-        <div data-reveal="hero" class="pt-3 flex flex-wrap items-center gap-4">
+        <div class="pt-2 flex flex-wrap items-center gap-3.5">
           <a
             href={withBase(SITE_CONFIG.cvPdfPath)}
             download="Hongtao_Yu_CV_2026.pdf"
-            data-magnetic
-            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-ink text-canvas text-sm font-semibold hover:bg-rational transition-colors shadow-md"
+            class="inline-flex items-center justify-center px-6 py-3 rounded-md bg-ink text-paper text-sm md:text-base font-medium hover:bg-slateaccent transition-colors"
           >
-            <span>{t.hero.ctaPrimary}</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
+            {t.hero.primaryCta}
           </a>
           <a
-            href={withBase(`/${lang}/#projects`)}
-            class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-line bg-surface/80 text-ink text-sm font-semibold hover:border-ink transition-colors"
+            href={withBase(`/${lang}/work/`)}
+            class="inline-flex items-center justify-center px-6 py-3 rounded-md border border-hairline bg-surface text-ink text-sm md:text-base font-medium hover:border-ink transition-colors"
           >
-            {t.hero.ctaSecondary} →
+            {t.hero.secondaryCta}
           </a>
         </div>
       </div>
 
-      <div data-reveal="hero" class="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end">
-        <div class="relative w-64 sm:w-80 md:w-[340px]">
-          <div class="absolute -inset-3 rounded-2xl border border-emotional/50 translate-x-3 translate-y-3 -z-10"></div>
-          <img
-            src={withBase(SITE_CONFIG.avatarPath)}
-            onerror={`this.onerror=null;this.src='${SITE_CONFIG.avatarFallback}';`}
-            alt="Portrait of Hongtao Yu, Marketing & International Management Specialist in Düsseldorf"
-            width="340"
-            height="420"
-            loading="eager"
-            class="w-full aspect-[4/5] object-cover rounded-2xl shadow-lg bg-line/40"
-          />
-          <div class="absolute -bottom-4 left-4 right-4 bg-surface/95 backdrop-blur-md border border-line rounded-xl px-4 py-2.5 shadow-sm text-xs font-medium text-ink flex items-center justify-between">
-            <span>{t.hero.valedictorianCaption}</span>
-            <span class="text-emotional font-serif italic text-sm">Top 1</span>
-          </div>
+      <figure class="lg:col-span-5 order-1 lg:order-2 max-w-xs sm:max-w-sm lg:max-w-none lg:justify-self-end w-full">
+        <img
+          src={withBase(SITE_CONFIG.avatarPath)}
+          onerror={`this.onerror=null;this.src='${SITE_CONFIG.avatarFallback}';`}
+          alt={t.hero.portraitAlt}
+          width="380"
+          height="475"
+          fetchpriority="high"
+          decoding="async"
+          class="w-full aspect-[4/5] object-cover rounded-lg bg-hairline/40"
+        />
+        <figcaption class="mt-3 text-sm text-muted">{t.hero.portraitCaption}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- SECTION 2: Selected Outcomes (Evidence Ledger with tabular-nums) -->
+  <section aria-labelledby="outcomes-heading" class="border-y border-hairline bg-surface">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 py-12 md:py-14">
+      <h2 id="outcomes-heading" class="text-sm font-semibold text-muted mb-8">{t.outcomesHeading}</h2>
+      <dl class="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+        {
+          t.outcomes.map((item) => (
+            <div class="space-y-1.5">
+              <dt class="text-sm font-medium text-ink order-2">{item.label}</dt>
+              <dd class="font-serif text-3xl md:text-4xl font-medium text-ink tabular-nums">{item.figure}</dd>
+              <dd class="text-sm text-muted leading-snug">{item.context}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- SECTION 3: Featured Case Study (Asymmetric large-scale editorial feature) -->
+  <section id="featured-work" aria-labelledby="featured-work-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
+    <div class="max-w-2xl mb-10 space-y-2">
+      <h2 id="featured-work-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.featuredWorkHeading}</h2>
+      <p class="text-base text-muted">{t.featuredWorkIntro}</p>
+    </div>
+
+    <article class="bg-card border border-hairline rounded-lg p-7 md:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          <span class="font-medium text-slateaccent">{featuredCase.locales[lang].categoryLabel}</span>
+          <span>{featuredCase.organization}</span>
+          <span>{featuredCase.location}</span>
+          <span class="tabular-nums">{featuredCase.year}</span>
+        </div>
+
+        <h3 class="font-serif text-2xl sm:text-3xl text-ink leading-snug">
+          <a
+            href={withBase(`/${lang}/work/${featuredCase.slug}/`)}
+            class="hover:text-slateaccent transition-colors"
+          >
+            {featuredCase.locales[lang].title}
+          </a>
+        </h3>
+
+        <p class="text-base text-muted leading-relaxed">{featuredCase.locales[lang].summary}</p>
+        <p class="text-base font-medium text-ink">{featuredCase.locales[lang].headlineOutcome}</p>
+
+        <div class="pt-2">
+          <a
+            href={withBase(`/${lang}/work/${featuredCase.slug}/`)}
+            class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-medium hover:bg-slateaccent transition-colors"
+          >
+            {t.featuredWorkReadLabel}
+          </a>
         </div>
       </div>
-    </div>
 
-    <div class="mt-20 grid grid-cols-2 lg:grid-cols-4 border-y border-line divide-y lg:divide-y-0 lg:divide-x divide-line bg-surface/50 rounded-2xl overflow-hidden">
-      {
-        t.metrics.map((m) => (
-          <div data-reveal="card" class="p-6 md:p-7 space-y-1">
-            <div class="font-serif text-2xl md:text-3xl font-semibold text-ink tabular-nums">{m.value}</div>
-            <div class="text-xs font-bold uppercase tracking-wider text-rational">{m.label}</div>
-            <div class="text-xs text-muted leading-snug pt-1">{m.sub}</div>
-          </div>
-        ))
-      }
-    </div>
-    </div>
-  </section>
-
-  <section id="capabilities" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
-    <div class="mb-10 max-w-2xl">
-      <h2 class="font-serif text-3xl md:text-4xl text-ink mb-2">{t.bentoTitle}</h2>
-      <p class="text-muted text-sm md:text-base">{t.bentoSubtitle}</p>
-    </div>
-
-    <div class="grid md:grid-cols-3 gap-5">
-      {
-        t.bentoCards.map((card) => (
-          <div
-            data-reveal="card"
-            class:list={[
-              'bg-surface/80 backdrop-blur-sm border border-line rounded-2xl p-7 hover:border-rational/60 hover:shadow-md transition-all duration-300 flex flex-col justify-between',
-              card.span || '',
-            ]}
-          >
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-widest text-rational mb-3">{card.tag}</div>
-              <h3 class="font-serif text-2xl text-ink mb-2">{card.title}</h3>
-              <p class="text-sm text-muted leading-relaxed mb-5">{card.desc}</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              {card.items.map((skill) => (
-                <span class="px-3 py-1 rounded-full bg-canvas border border-line text-xs font-medium text-ink">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="experience" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
-    <h2 class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.experienceTitle}</h2>
-    <div class="space-y-6">
-      {
-        t.experiences.map((exp) => (
-          <article
-            data-reveal="card"
-            class="bg-surface/85 border border-line rounded-2xl p-6 md:p-8 hover:border-emotional/70 transition-all duration-300"
-          >
-            <div class="flex flex-col md:flex-row md:items-baseline justify-between gap-2 pb-4 border-b border-line/70">
-              <div>
-                <h3 class="font-serif text-2xl text-ink">{exp.role}</h3>
-                <p class="text-sm font-medium text-rational">
-                  {exp.company} <span class="text-muted font-normal">· {exp.location}</span>
-                </p>
+      <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-hairline pt-6 lg:pt-0 lg:pl-8 space-y-5">
+        <dl class="space-y-4">
+          {
+            featuredCase.locales[lang].results.map((r) => (
+              <div class="flex items-baseline justify-between gap-4 border-b border-hairline/70 pb-3 last:border-b-0 last:pb-0">
+                <dt class="font-serif text-xl text-ink tabular-nums shrink-0">{r.metric}</dt>
+                <dd class="text-sm text-muted text-right">{r.detail}</dd>
               </div>
-              <span class="text-xs font-mono font-semibold text-muted bg-canvas px-3 py-1 rounded-full border border-line w-fit">
-                {exp.period}
-              </span>
-            </div>
-
-            <p class="text-sm md:text-base font-medium text-ink mt-4 mb-3">{exp.summary}</p>
-            <ul class="space-y-2 text-sm text-muted list-disc pl-5 leading-relaxed">
-              {exp.highlights.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="projects" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
-    <h2 class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.projectsTitle}</h2>
-    <div class="grid md:grid-cols-3 gap-6">
-      {
-        t.projects.map((proj) => (
-          <article
-            data-reveal="card"
-            class:list={[
-              'bg-surface/90 border border-line border-t-4 rounded-2xl p-7 flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg transition-all duration-300',
-              accentColorMap[proj.accent].split(' ')[0],
-            ]}
-          >
-            <div>
-              <div class:list={['text-[11px] font-bold uppercase tracking-widest mb-3', accentColorMap[proj.accent].split(' ')[1]]}>
-                {proj.tag}
-              </div>
-              <h3 class="font-serif text-2xl text-ink mb-3 leading-snug">{proj.title}</h3>
-              <p class="text-sm font-medium text-ink bg-canvas p-3.5 rounded-xl border border-line/80 mb-4 leading-relaxed">
-                {proj.answerFirst}
-              </p>
-              <p class="text-sm text-muted leading-relaxed mb-6">{proj.details}</p>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-3 border-t border-line/60">
-              {proj.metrics.map((m) => (
-                <span class="text-[11px] font-semibold text-muted bg-canvas px-2.5 py-1 rounded-md">{m}</span>
-              ))}
-            </div>
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="education" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
-    <h2 class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.educationTitle}</h2>
-    <div class="grid md:grid-cols-2 gap-6">
-      {
-        t.education.map((edu) => (
-          <div data-reveal="card" class="bg-surface/85 border border-line rounded-2xl p-7 space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-xs font-mono font-semibold text-rational">{edu.period}</span>
-              {edu.badge && (
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emotional/15 text-ink border border-emotional/40">
-                  ★ {edu.badge}
-                </span>
-              )}
-            </div>
-            <h3 class="font-serif text-2xl text-ink">{edu.degree}</h3>
-            <p class="text-sm italic text-muted">{edu.school}</p>
-            <p class="text-sm text-muted pt-2 border-t border-line/60">{edu.focus}</p>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="blog-preview" class="max-w-6xl mx-auto px-5 md:px-8 py-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-      <div>
-        <h2 class="font-serif text-3xl md:text-4xl text-ink mb-2">{t.blogSection.title}</h2>
-        <p class="text-sm md:text-base text-muted">{t.blogSection.subtitle}</p>
+            ))
+          }
+        </dl>
       </div>
-      <a href={withBase(`/${lang}/blog/`)} class="text-sm font-semibold text-rational hover:text-ink transition-colors">
-        {t.blogSection.viewAll}
+    </article>
+  </section>
+
+  <!-- SECTION 4: More Projects & Research (Varied scale: horizontal ledger index, not repeated cards) -->
+  <section id="projects" aria-labelledby="more-work-heading" class="max-w-6xl mx-auto px-5 md:px-8 pb-16 md:pb-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <h2 id="more-work-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.moreWorkHeading}</h2>
+      <a href={withBase(`/${lang}/work/`)} class="text-sm font-medium text-slateaccent hover:text-ink underline underline-offset-4 transition-colors">
+        {t.moreWorkAllLabel}
       </a>
     </div>
 
-    {
-      latestPosts.length > 0 ? (
-        <div class="grid md:grid-cols-3 gap-6">
-          {latestPosts.map((post) => {
-            const [postLang, ...slugParts] = post.id.split('/');
-            const slug = slugParts.join('/');
-            return (
+    <div class="border-t border-hairline divide-y divide-hairline">
+      {
+        otherCases.map((cs) => (
+          <article class="py-7 grid md:grid-cols-12 gap-4 md:gap-8 items-baseline">
+            <div class="md:col-span-3 space-y-1 text-sm">
+              <div class="font-medium text-slateaccent">{cs.locales[lang].categoryLabel}</div>
+              <div class="text-muted">
+                {cs.organization} · <span class="tabular-nums">{cs.year}</span>
+              </div>
+            </div>
+            <div class="md:col-span-6 space-y-2">
+              <h3 class="font-serif text-2xl text-ink leading-snug">
+                <a href={withBase(`/${lang}/work/${cs.slug}/`)} class="hover:text-slateaccent transition-colors">
+                  {cs.locales[lang].title}
+                </a>
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">{cs.locales[lang].headlineOutcome}</p>
+            </div>
+            <div class="md:col-span-3 md:text-right">
               <a
-                href={withBase(`/${postLang}/blog/${slug}/`)}
-                data-reveal="card"
-                class="group bg-surface/90 border border-line rounded-2xl overflow-hidden hover:border-rational/70 hover:shadow-lg transition-all duration-300 flex flex-col"
+                href={withBase(`/${lang}/work/${cs.slug}/`)}
+                class="inline-block text-sm font-medium text-ink underline decoration-hairline hover:decoration-ink underline-offset-4 transition-colors"
               >
-                {post.data.coverImage && (
-                  <div class="aspect-[16/10] overflow-hidden bg-line/40">
-                    <img
-                      src={post.data.coverImage.startsWith('http') ? post.data.coverImage : withBase(post.data.coverImage)}
-                      onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=800&q=80';"
-                      alt={post.data.coverAlt}
-                      transition:name={`cover-${post.id}`}
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                  </div>
-                )}
-                <div class="p-6 flex flex-col flex-grow justify-between">
-                  <div>
-                    <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-rational mb-2">
-                      <span>{post.data.category}</span>
-                      <span>{isFallbackLang ? 'EN' : post.data.readingTime}</span>
-                    </div>
-                    <h3
-                      transition:name={`title-${post.id}`}
-                      class="font-serif text-xl text-ink group-hover:text-rational transition-colors mb-2 leading-snug"
-                    >
-                      {post.data.title}
-                    </h3>
-                    <p class="text-sm text-muted line-clamp-3 leading-relaxed">{post.data.description}</p>
-                  </div>
-                  <span class="mt-5 text-xs font-semibold text-ink group-hover:text-rational transition-colors">
-                    {t.blogSection.readArticle}
-                  </span>
-                </div>
+                {t.featuredWorkReadLabel}
               </a>
-            );
-          })}
-        </div>
-      ) : (
-        <p class="text-sm text-muted">{t.blogSection.emptyNote}</p>
-      )
-    }
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </section>
 
-  <style>
-    .hero-papercraft-bg {
-      contain: strict;
-    }
+  <!-- SECTION 5: Scope of Work (Two-column editorial contrast, avoiding generic 3-card trios) -->
+  <section id="capabilities" aria-labelledby="scope-heading" class="border-y border-hairline bg-surface py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-5 md:px-8">
+      <div class="max-w-2xl mb-12 space-y-2">
+        <h2 id="scope-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.scopeHeading}</h2>
+        <p class="text-base text-muted">{t.scopeIntro}</p>
+      </div>
 
-    .hero-papercraft-veil {
-      background:
-        linear-gradient(
-          180deg,
-          rgba(246, 244, 239, 0.36) 0%,
-          rgba(246, 244, 239, 0.84) 46%,
-          rgba(246, 244, 239, 0.94) 76%,
-          rgba(246, 244, 239, 1) 100%
-        );
-    }
+      <div class="grid md:grid-cols-2 gap-10 md:gap-14">
+        {
+          t.scopes.map((col) => (
+            <div class="space-y-4">
+              <h3 class="font-serif text-2xl text-ink">{col.heading}</h3>
+              <p class="text-base text-muted leading-relaxed">{col.description}</p>
+              <ul class="space-y-2.5 pt-2 text-sm text-ink list-disc pl-5 leading-relaxed">
+                {col.points.map((pt) => (
+                  <li>{pt}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 
-    @media (min-width: 768px) {
-      .hero-papercraft-veil {
-        background:
-          linear-gradient(
-            90deg,
-            rgba(246, 244, 239, 0.68) 0%,
-            rgba(246, 244, 239, 0.42) 45%,
-            rgba(246, 244, 239, 0.08) 70%,
-            rgba(246, 244, 239, 0) 100%
-          ),
-          linear-gradient(
-            180deg,
-            rgba(246, 244, 239, 0.22) 0%,
-            rgba(246, 244, 239, 0) 16%,
-            rgba(246, 244, 239, 0) 78%,
-            rgba(246, 244, 239, 1) 100%
+  <!-- SECTION 6: Career Timeline (Clean chronological ledger) -->
+  <section id="experience" aria-labelledby="experience-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
+    <h2 id="experience-heading" class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.experienceHeading}</h2>
+
+    <div class="border-t border-hairline divide-y divide-hairline">
+      {
+        t.experiences.map((exp) => (
+          <article class="py-8 grid md:grid-cols-12 gap-4 md:gap-8">
+            <div class="md:col-span-4 space-y-1">
+              <p class="text-sm font-medium text-muted tabular-nums">{exp.period}</p>
+              <h3 class="font-serif text-2xl text-ink">{exp.role}</h3>
+              <p class="text-sm text-slateaccent font-medium">
+                {exp.company} <span class="text-muted font-normal">· {exp.location}</span>
+              </p>
+            </div>
+            <div class="md:col-span-8 space-y-3">
+              <p class="text-base font-medium text-ink">{exp.summary}</p>
+              <ul class="space-y-2 text-sm text-muted list-disc pl-5 leading-relaxed">
+                {exp.highlights.map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- SECTION 7: Education, Languages & Tools -->
+  <section id="credentials" aria-labelledby="credentials-heading" class="border-y border-hairline bg-surface py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 space-y-14">
+      <h2 id="credentials-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.credentialsHeading}</h2>
+
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12">
+        <div class="lg:col-span-7 space-y-6">
+          <h3 class="text-sm font-semibold text-muted">{t.educationLabel}</h3>
+          <div class="space-y-6">
+            {
+              t.education.map((edu) => (
+                <div class="bg-card border border-hairline rounded-lg p-6 space-y-2">
+                  <p class="text-sm text-muted tabular-nums">{edu.period}</p>
+                  <h4 class="font-serif text-2xl text-ink">{edu.degree}</h4>
+                  <p class="text-sm text-slateaccent font-medium">{edu.school}</p>
+                  {edu.note && <p class="text-sm font-medium text-ink pt-1">{edu.note}</p>}
+                  <p class="text-sm text-muted pt-1 leading-relaxed">{edu.focus}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-8">
+          <div class="space-y-4">
+            <h3 class="text-sm font-semibold text-muted">{t.languagesLabel}</h3>
+            <dl class="border-t border-hairline divide-y divide-hairline">
+              {
+                t.languages.map((l) => (
+                  <div class="py-3 flex items-baseline justify-between gap-4 text-sm">
+                    <dt class="font-medium text-ink">{l.name}</dt>
+                    <dd class="text-muted text-right">{l.level}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-sm font-semibold text-muted">{t.toolsLabel}</h3>
+            <dl class="space-y-4">
+              {
+                t.toolGroups.map((group) => (
+                  <div class="space-y-1">
+                    <dt class="text-sm font-medium text-ink">{group.label}</dt>
+                    <dd class="text-sm text-muted leading-relaxed">{group.items}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 8: Journal (Recent Articles) -->
+  <section id="journal" aria-labelledby="journal-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div class="space-y-2 max-w-2xl">
+        <h2 id="journal-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.journalHeading}</h2>
+        <p class="text-base text-muted">{t.journalIntro}</p>
+      </div>
+      <a href={withBase(`/${lang}/blog/`)} class="text-sm font-medium text-slateaccent hover:text-ink underline underline-offset-4 transition-colors">
+        {t.journalAllLabel}
+      </a>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+      {
+        latestPosts.map((post) => {
+          const [postLang, ...slugParts] = post.id.split('/');
+          const slug = slugParts.join('/');
+          return (
+            <article class="group bg-card border border-hairline rounded-lg overflow-hidden flex flex-col">
+              {post.data.coverImage && (
+                <a href={withBase(`/${postLang}/blog/${slug}/`)} class="block aspect-[16/9] overflow-hidden bg-hairline/40">
+                  <img
+                    src={post.data.coverImage.startsWith('http') ? post.data.coverImage : withBase(post.data.coverImage)}
+                    onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=800&q=80';"
+                    alt={post.data.coverAlt}
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  />
+                </a>
+              )}
+              <div class="p-6 flex flex-col flex-grow justify-between space-y-4">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-sm text-muted">
+                    <span class="font-medium text-slateaccent">{post.data.category}</span>
+                    <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+                      {formatDate(post.data.pubDate, lang)}
+                    </time>
+                  </div>
+                  <h3 class="font-serif text-2xl text-ink leading-snug">
+                    <a
+                      href={withBase(`/${postLang}/blog/${slug}/`)}
+                      class="hover:text-slateaccent transition-colors"
+                    >
+                      {post.data.title}
+                    </a>
+                  </h3>
+                  <p class="text-sm text-muted leading-relaxed line-clamp-3">{post.data.description}</p>
+                </div>
+                <div class="pt-2 flex items-center justify-between text-sm">
+                  <a
+                    href={withBase(`/${postLang}/blog/${slug}/`)}
+                    class="font-medium text-ink underline decoration-hairline hover:decoration-ink underline-offset-4 transition-colors"
+                  >
+                    {t.journalReadLabel}
+                  </a>
+                  <span class="text-muted">{post.data.readingTime}</span>
+                </div>
+              </div>
+            </article>
           );
+        })
       }
-    }
+    </div>
+  </section>
 
-    @media print {
-      .hero-papercraft-bg {
-        display: none !important;
-      }
-    }
-  </style>
+  <!-- SECTION 9: Direct Contact Band -->
+  <section id="contact" aria-labelledby="contact-heading" class="max-w-6xl mx-auto px-5 md:px-8 pb-6">
+    <div class="bg-card border border-hairline rounded-lg p-7 md:p-10 grid lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-3">
+        <h2 id="contact-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.contactBand.heading}</h2>
+        <p class="text-base text-muted leading-relaxed max-w-[58ch]">{t.contactBand.body}</p>
+        <p id="home-copy-status" role="status" aria-live="polite" class="text-sm text-slateaccent min-h-[1.25rem]"></p>
+      </div>
 
-  <script>
-    let cleanupHeroPapercraft: (() => void) | null = null;
-
-    function supportsWebGL(): boolean {
-      try {
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-        if (!gl) return false;
-        const ext = gl.getExtension('WEBGL_lose_context');
-        ext?.loseContext();
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    function initHeroPapercraft() {
-      cleanupHeroPapercraft?.();
-      cleanupHeroPapercraft = null;
-
-      const heroSection = document.getElementById('about');
-      const iframe = document.getElementById('hero-papercraft-iframe') as HTMLIFrameElement | null;
-      if (!heroSection || !iframe) return;
-
-      const src = iframe.dataset.src;
-      if (!src) return;
-
-      const mqDesktop = window.matchMedia('(min-width: 768px)');
-      const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const hasWebGL = supportsWebGL();
-
-      let mounted = false;
-      let loaded = false;
-      let isHeroVisible = true;
-      let isScrolling = false;
-      let isPaused = false;
-      let rafParallax: number | null = null;
-      let scrollResumeTimer: number | null = null;
-      let mountDelayTimer: number | null = null;
-      let idleCallbackId: number | null = null;
-      let lastParallaxSent = 0;
-      let pendingParallax = { x: 0, y: 0 };
-
-      const emitHeroCover = (covering: boolean) => {
-        window.dispatchEvent(new CustomEvent('papercraft-hero-cover', { detail: { covering } }));
-      };
-
-      const post = (msg: Record<string, unknown>) => {
-        if (!mounted || !loaded || !iframe.contentWindow) return;
-        iframe.contentWindow.postMessage(msg, window.location.origin);
-      };
-
-      const shouldRun3D = () => mqDesktop.matches && !mqReduced.matches && hasWebGL;
-
-      const mountIframe = () => {
-        if (mounted || !shouldRun3D() || !isHeroVisible || document.hidden) return;
-        mounted = true;
-        iframe.style.visibility = 'visible';
-        iframe.src = src;
-      };
-
-      const scheduleMount = () => {
-        if (mounted || mountDelayTimer !== null || idleCallbackId !== null) return;
-        // Defer WebGL mount until after initial paint & GSAP Hero text reveal so page open never janks
-        mountDelayTimer = window.setTimeout(() => {
-          mountDelayTimer = null;
-          if (!shouldRun3D() || !isHeroVisible || document.hidden) return;
-          const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-          if (typeof ric === 'function') {
-            idleCallbackId = ric(() => {
-              idleCallbackId = null;
-              mountIframe();
-            }, { timeout: 650 });
-          } else {
-            mountIframe();
-          }
-        }, 420);
-      };
-
-      const syncPlayState = () => {
-        const active = shouldRun3D() && isHeroVisible && !document.hidden && !isScrolling;
-        emitHeroCover(isHeroVisible);
-
-        if (!shouldRun3D()) {
-          if (mounted) {
-            post({ type: 'PAPERCRAFT_PAUSE' });
-            isPaused = true;
-            iframe.style.opacity = '0';
-            iframe.style.visibility = 'hidden';
-          }
-          return;
-        }
-
-        if (active && !mounted) {
-          scheduleMount();
-          return;
-        }
-
-        if (mounted && loaded) {
-          iframe.style.visibility = 'visible';
-          iframe.style.opacity = '1';
-        }
-
-        if (active && isPaused) {
-          isPaused = false;
-          post({ type: 'PAPERCRAFT_RESUME' });
-        } else if (!active && !isPaused) {
-          isPaused = true;
-          post({ type: 'PAPERCRAFT_PAUSE' });
-        }
-      };
-
-      const onIframeLoad = () => {
-        loaded = true;
-        if (shouldRun3D()) {
-          iframe.style.visibility = 'visible';
-          iframe.style.opacity = '1';
-          if (!isHeroVisible || document.hidden || isScrolling) {
-            isPaused = true;
-            post({ type: 'PAPERCRAFT_PAUSE' });
-          }
-        } else {
-          isPaused = true;
-          post({ type: 'PAPERCRAFT_PAUSE' });
-          iframe.style.opacity = '0';
-          iframe.style.visibility = 'hidden';
-        }
-      };
-      iframe.addEventListener('load', onIframeLoad);
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          isHeroVisible = Boolean(entry && entry.isIntersecting);
-          syncPlayState();
-        },
-        { threshold: 0.04 }
-      );
-      observer.observe(heroSection);
-
-      const onVisibility = () => syncPlayState();
-      const onMediaChange = () => syncPlayState();
-      document.addEventListener('visibilitychange', onVisibility);
-      mqDesktop.addEventListener('change', onMediaChange);
-      mqReduced.addEventListener('change', onMediaChange);
-
-      const flushParallax = (now: number) => {
-        rafParallax = null;
-        if (!shouldRun3D() || !isHeroVisible || document.hidden || isPaused || isScrolling) return;
-        if (now - lastParallaxSent < 36) return; // cap parallax messages to ~28fps
-        lastParallaxSent = now;
-        post({ type: 'PAPERCRAFT_PARALLAX', x: pendingParallax.x, y: pendingParallax.y });
-      };
-      const scheduleParallax = () => {
-        if (rafParallax !== null || !mounted || !loaded || isPaused || isScrolling) return;
-        rafParallax = requestAnimationFrame(flushParallax);
-      };
-
-      const onMouseMove = (e: MouseEvent) => {
-        if (!shouldRun3D() || !isHeroVisible || isScrolling) return;
-        pendingParallax.x = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-        pendingParallax.y = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-        scheduleParallax();
-      };
-
-      // Scroll-pause guard: freeze WebGL during active scroll to give 100% GPU budget to smooth scrolling
-      const onScroll = () => {
-        if (!shouldRun3D()) return;
-        if (!isScrolling) {
-          isScrolling = true;
-          syncPlayState();
-        }
-        if (scrollResumeTimer !== null) window.clearTimeout(scrollResumeTimer);
-        scrollResumeTimer = window.setTimeout(() => {
-          scrollResumeTimer = null;
-          isScrolling = false;
-          syncPlayState();
-        }, 180);
-      };
-
-      window.addEventListener('mousemove', onMouseMove, { passive: true });
-      window.addEventListener('scroll', onScroll, { passive: true });
-
-      syncPlayState();
-
-      cleanupHeroPapercraft = () => {
-        observer.disconnect();
-        iframe.removeEventListener('load', onIframeLoad);
-        document.removeEventListener('visibilitychange', onVisibility);
-        mqDesktop.removeEventListener('change', onMediaChange);
-        mqReduced.removeEventListener('change', onMediaChange);
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('scroll', onScroll);
-        if (rafParallax !== null) {
-          cancelAnimationFrame(rafParallax);
-          rafParallax = null;
-        }
-        if (scrollResumeTimer !== null) {
-          window.clearTimeout(scrollResumeTimer);
-          scrollResumeTimer = null;
-        }
-        if (mountDelayTimer !== null) {
-          window.clearTimeout(mountDelayTimer);
-          mountDelayTimer = null;
-        }
-        const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
-        if (idleCallbackId !== null && typeof cic === 'function') {
-          cic(idleCallbackId);
-          idleCallbackId = null;
-        }
-        emitHeroCover(false);
-        post({ type: 'PAPERCRAFT_PAUSE' });
-      };
-    }
-
-    document.addEventListener('astro:page-load', initHeroPapercraft);
-    document.addEventListener('astro:before-swap', () => {
-      cleanupHeroPapercraft?.();
-      cleanupHeroPapercraft = null;
-    });
-  </script>
+      <div class="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
+        <a
+          href={withBase(SITE_CONFIG.cvPdfPath)}
+          download="Hongtao_Yu_CV_2026.pdf"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-medium hover:bg-slateaccent transition-colors"
+        >
+          {t.hero.primaryCta}
+        </a>
+        <button
+          type="button"
+          data-copy-email
+          data-email={SITE_CONFIG.email}
+          data-label={t.contactBand.copyEmail}
+          data-copied={t.contactBand.copied}
+          data-failed={t.contactBand.copyFailed}
+          data-status-id="home-copy-status"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-hairline bg-surface text-ink text-sm font-medium hover:border-ink transition-colors"
+        >
+          {t.contactBand.copyEmail}
+        </button>
+        <a
+          href={`mailto:${SITE_CONFIG.email}`}
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-hairline bg-surface text-ink text-sm font-medium hover:border-ink transition-colors"
+        >
+          {t.contactBand.emailDirect}
+        </a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

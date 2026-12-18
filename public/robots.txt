@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Explicitly welcome AI Search & Answer Engines (GEO)
+# Welcome AI Search & Answer Engines (GEO)
 User-agent: OAI-SearchBot
 Allow: /
 

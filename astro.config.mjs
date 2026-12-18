@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://lanceloy.github.io',
   base: '/HongtaoYu.github.io',
+  trailingSlash: 'always',
   integrations: [
     tailwind(),
     sitemap({
@@ -16,6 +17,7 @@ export default defineConfig({
           zh: 'zh-CN',
         },
       },
+      filter: (page) => page !== 'https://lanceloy.github.io/HongtaoYu.github.io/',
     }),
   ],
   build: {

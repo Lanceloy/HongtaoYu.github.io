@@ -1,8 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { CONTENT } from '../../../data/site';
-import { SUPPORTED_LANGS, withBase, type Lang } from '../../../utils/paths';
+import { SUPPORTED_LANGS, withBase, formatDate, type Lang } from '../../../utils/paths';
 
 export function getStaticPaths() {
   return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
@@ -12,71 +13,186 @@ const { lang } = Astro.params as { lang: Lang };
 const t = CONTENT[lang];
 
 const allPosts = await getCollection('blog');
-const nativePosts = allPosts
+const posts = allPosts
   .filter((p) => p.id.startsWith(`${lang}/`))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const otherLangPosts =
-  nativePosts.length === 0
-    ? allPosts.filter((p) => p.id.startsWith('en/')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-    : [];
-
-const postsToDisplay = nativePosts.length > 0 ? nativePosts : otherLangPosts;
+const categories = Array.from(new Set(posts.map((p) => p.data.category)));
 ---
 
-<BaseLayout lang={lang} title={t.blogSection.title} description={t.blogSection.subtitle} canonicalPath="/blog/">
-  <section class="max-w-5xl mx-auto px-5 md:px-8 pt-14 pb-20">
-    <div class="mb-12 border-b border-line pb-8">
-      <h1 class="font-serif text-4xl md:text-5xl text-ink mb-3">{t.blogSection.title}</h1>
-      <p class="text-muted text-base max-w-2xl">{t.blogSection.subtitle}</p>
+<BaseLayout
+  lang={lang}
+  rawTitle={t.ui.journalPageSeoTitle}
+  description={t.ui.journalPageDesc}
+  canonicalPath="/blog/"
+>
+  <section class="max-w-5xl mx-auto px-5 md:px-8 pt-12 pb-20">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t.nav.home, href: `/${lang}/` },
+        { label: t.ui.journalPageTitle },
+      ]}
+    />
+
+    <header class="max-w-3xl space-y-3 pb-8 border-b border-hairline">
+      <h1 class="font-serif text-4xl md:text-5xl text-ink">{t.ui.journalPageTitle}</h1>
+      <p class="text-base md:text-lg text-muted leading-relaxed">{t.journalIntro}</p>
+    </header>
+
+    <!-- Category Filter synced with URL ?category= -->
+    <div class="py-6 flex flex-wrap items-center justify-between gap-4">
+      <div role="group" aria-label="Filter articles" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-blog-filter="all"
+          aria-pressed="true"
+          class="px-3.5 py-1.5 rounded-md border text-sm font-medium bg-ink text-paper border-ink transition-colors"
+        >
+          {t.ui.allCategories}
+        </button>
+        {
+          categories.map((cat) => (
+            <button
+              type="button"
+              data-blog-filter={cat}
+              aria-pressed="false"
+              class="px-3.5 py-1.5 rounded-md border text-sm font-medium bg-surface text-ink border-hairline hover:border-ink transition-colors"
+            >
+              {cat}
+            </button>
+          ))
+        }
+      </div>
+      <p
+        id="blog-filter-status"
+        role="status"
+        aria-live="polite"
+        data-prefix={t.ui.showingCount}
+        class="text-sm text-muted tabular-nums"
+      >
+        {t.ui.showingCount} {posts.length} / {posts.length}
+      </p>
     </div>
 
-    <div class="grid md:grid-cols-2 gap-8">
+    <div class="grid md:grid-cols-2 gap-8 pt-2">
       {
-        postsToDisplay.map((post) => {
+        posts.map((post) => {
           const [postLang, ...slugParts] = post.id.split('/');
           const slug = slugParts.join('/');
           return (
-            <a
-              href={withBase(`/${postLang}/blog/${slug}/`)}
-              class="group bg-surface border border-line rounded-2xl overflow-hidden hover:border-rational hover:shadow-lg transition-all duration-300 flex flex-col"
+            <article
+              data-blog-item={post.data.category}
+              class="group bg-card border border-hairline rounded-lg overflow-hidden flex flex-col"
             >
               {post.data.coverImage && (
-                <div class="aspect-[16/9] overflow-hidden bg-line/40">
+                <a href={withBase(`/${postLang}/blog/${slug}/`)} class="block aspect-[16/9] overflow-hidden bg-hairline/40">
                   <img
                     src={post.data.coverImage.startsWith('http') ? post.data.coverImage : withBase(post.data.coverImage)}
                     onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=800&q=80';"
                     alt={post.data.coverAlt}
-                    transition:name={`cover-${post.id}`}
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    width="800"
+                    height="450"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                   />
-                </div>
+                </a>
               )}
-              <div class="p-7 flex flex-col flex-grow justify-between">
-                <div>
-                  <div class="flex items-center justify-between text-xs font-semibold text-rational mb-2">
-                    <span>{post.data.category}</span>
-                    <time datetime={post.data.pubDate.toISOString()}>
-                      {post.data.pubDate.toISOString().slice(0, 10)}
+              <div class="p-6 flex flex-col flex-grow justify-between space-y-4">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-sm text-muted">
+                    <span class="font-medium text-slateaccent">{post.data.category}</span>
+                    <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
+                      {formatDate(post.data.pubDate, lang)}
                     </time>
                   </div>
-                  <h2
-                    transition:name={`title-${post.id}`}
-                    class="font-serif text-2xl text-ink group-hover:text-rational transition-colors mb-3"
-                  >
-                    {post.data.title}
+                  <h2 class="font-serif text-2xl text-ink leading-snug">
+                    <a href={withBase(`/${postLang}/blog/${slug}/`)} class="hover:text-slateaccent transition-colors">
+                      {post.data.title}
+                    </a>
                   </h2>
                   <p class="text-sm text-muted leading-relaxed">{post.data.description}</p>
                 </div>
-                <div class="mt-6 flex items-center justify-between text-xs font-semibold text-ink">
-                  <span>{t.blogSection.readArticle}</span>
-                  <span class="text-muted font-normal">{post.data.readingTime}</span>
+                <div class="pt-2 flex items-center justify-between text-sm">
+                  <a
+                    href={withBase(`/${postLang}/blog/${slug}/`)}
+                    class="font-medium text-ink underline decoration-hairline hover:decoration-ink underline-offset-4 transition-colors"
+                  >
+                    {t.journalReadLabel}
+                  </a>
+                  <span class="text-muted">{post.data.readingTime}</span>
                 </div>
               </div>
-            </a>
+            </article>
           );
         })
       }
     </div>
+
+    <div id="blog-empty" hidden class="py-12 text-center space-y-4">
+      <p class="text-base text-muted">{t.ui.noMatches}</p>
+      <button
+        type="button"
+        id="blog-reset-btn"
+        class="px-4 py-2 rounded-md border border-hairline bg-surface text-sm font-medium text-ink hover:border-ink transition-colors"
+      >
+        {t.ui.resetFilter}
+      </button>
+    </div>
   </section>
+
+  <script>
+    function initBlogFilter() {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-blog-filter]'));
+      const items = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-item]'));
+      const status = document.getElementById('blog-filter-status');
+      const emptyBox = document.getElementById('blog-empty');
+      const resetBtn = document.getElementById('blog-reset-btn');
+      if (!buttons.length || !items.length) return;
+
+      const apply = (cat: string, updateUrl = true) => {
+        let visible = 0;
+        items.forEach((el) => {
+          const match = cat === 'all' || el.dataset.blogItem === cat;
+          el.hidden = !match;
+          if (match) visible += 1;
+        });
+        buttons.forEach((btn) => {
+          const active = btn.dataset.blogFilter === cat;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('bg-ink', active);
+          btn.classList.toggle('text-paper', active);
+          btn.classList.toggle('border-ink', active);
+          btn.classList.toggle('bg-surface', !active);
+          btn.classList.toggle('text-ink', !active);
+          btn.classList.toggle('border-hairline', !active);
+        });
+        if (status) status.textContent = `${status.dataset.prefix || 'Showing'} ${visible} / ${items.length}`;
+        if (emptyBox) emptyBox.hidden = visible > 0;
+        if (updateUrl) {
+          const url = new URL(window.location.href);
+          if (cat === 'all') url.searchParams.delete('category');
+          else url.searchParams.set('category', cat);
+          window.history.replaceState({}, '', url.toString());
+        }
+      };
+
+      buttons.forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => apply(btn.dataset.blogFilter || 'all', true));
+      });
+      if (resetBtn && !resetBtn.dataset.bound) {
+        resetBtn.dataset.bound = '1';
+        resetBtn.addEventListener('click', () => apply('all', true));
+      }
+
+      const initial = new URL(window.location.href).searchParams.get('category') || 'all';
+      const valid = new Set(buttons.map((b) => b.dataset.blogFilter));
+      apply(valid.has(initial) ? initial : 'all', false);
+    }
+
+    document.addEventListener('astro:page-load', initBlogFilter);
+  </script>
 </BaseLayout>

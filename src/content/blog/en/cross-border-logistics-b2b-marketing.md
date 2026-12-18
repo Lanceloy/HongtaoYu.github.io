@@ -1,5 +1,6 @@
 ---
 title: "B2B Marketing in Cross-Border Logistics: Why 'Blue Globes and Cargo Planes' No Longer Win European Buyers"
+seoTitle: "B2B Marketing in Cross-Border Logistics | Hongtao Yu"
 description: "An exploration of the trust gap in European logistics B2B marketing—and why shifting from capacity claims to transparent risk engineering resonates with supply chain leaders."
 answerFirst: "In European B2B logistics, purchasing decisions are driven less by marginal freight savings and more by asymmetric downside risk. Shifting marketing narratives from scale ('Capacity Marketing') to transparent risk control and predictability (Planungssicherheit) builds far stronger buyer trust."
 pubDate: 2026-11-28

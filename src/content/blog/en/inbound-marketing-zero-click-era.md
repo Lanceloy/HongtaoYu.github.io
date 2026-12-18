@@ -1,5 +1,6 @@
 ---
 title: "Inbound Marketing in the Zero-Click Era: Moving Beyond Information Arbitrage"
+seoTitle: "Inbound Marketing in the Zero-Click Era | Hongtao Yu"
 description: "Why AI answer engines are disrupting legacy top-of-funnel SEO playbooks, and how inbound marketing is evolving around Information Gain, ungated value, and pre-decision trust."
 answerFirst: "AI answer engines have not killed Inbound Marketing—they have ended 'information arbitrage' built on repackaging generic definitions. Effective inbound strategy now centers on original Information Gain, ungating core insights for both humans and AI crawlers, and building pre-decision trust outside linear attribution funnels."
 pubDate: 2026-11-20

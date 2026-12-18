@@ -1,5 +1,6 @@
 ---
 title: "Social Media Marketing: Wenn KI ‚Perfektion‘ billig macht, verändern sich die Spielregeln der Aufmerksamkeit"
+seoTitle: "Social Media Marketing & KI-Müdigkeit | Hongtao Yu"
 description: "Wie Signaltheorie und Empfehlungsalgorithmen Social Media verändern – und weshalb situatives Vertrauen und echte Menschlichkeit glatte Werbeclips überholen."
 answerFirst: "Da generative KI makellose Bilder und glatte Texte nahezu kostenlos macht, verliert visuelle Perfektion ihren Wert als Qualitätssignal. Wirksames Social Media Marketing verlagert sich von strenger Botschaftskontrolle hin zu situativem Vertrauen und echter Nahbarkeit."
 pubDate: 2026-11-24

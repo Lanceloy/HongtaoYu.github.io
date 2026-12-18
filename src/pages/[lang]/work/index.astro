@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { CONTENT } from '../../../data/site';
+import { CASE_STUDIES } from '../../../data/caseStudies';
+import { SUPPORTED_LANGS, withBase, type Lang } from '../../../utils/paths';
+
+export function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = CONTENT[lang];
+
+const categories = Array.from(
+  new Map(CASE_STUDIES.map((cs) => [cs.categoryKey, cs.locales[lang].categoryLabel])).entries(),
+);
+---
+
+<BaseLayout
+  lang={lang}
+  rawTitle={t.ui.workPageSeoTitle}
+  description={t.ui.workPageDesc}
+  canonicalPath="/work/"
+>
+  <section class="max-w-6xl mx-auto px-5 md:px-8 pt-12 pb-20">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t.nav.home, href: `/${lang}/` },
+        { label: t.ui.workPageTitle },
+      ]}
+    />
+
+    <header class="max-w-3xl space-y-3 pb-8 border-b border-hairline">
+      <h1 class="font-serif text-4xl md:text-5xl text-ink">{t.ui.workPageTitle}</h1>
+      <p class="text-base md:text-lg text-muted leading-relaxed">{t.ui.workPageDesc}</p>
+    </header>
+
+    <!-- Accessible Category Filter with URL Query Sync -->
+    <div class="py-6 flex flex-wrap items-center justify-between gap-4">
+      <div role="group" aria-label="Filter case studies" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-filter-btn="all"
+          aria-pressed="true"
+          class="px-3.5 py-1.5 rounded-md border text-sm font-medium bg-ink text-paper border-ink transition-colors"
+        >
+          {t.ui.allCategories}
+        </button>
+        {
+          categories.map(([key, label]) => (
+            <button
+              type="button"
+              data-filter-btn={key}
+              aria-pressed="false"
+              class="px-3.5 py-1.5 rounded-md border text-sm font-medium bg-surface text-ink border-hairline hover:border-ink transition-colors"
+            >
+              {label}
+            </button>
+          ))
+        }
+      </div>
+
+      <p
+        id="work-filter-status"
+        role="status"
+        aria-live="polite"
+        data-prefix={t.ui.showingCount}
+        class="text-sm text-muted tabular-nums"
+      >
+        {t.ui.showingCount} {CASE_STUDIES.length} / {CASE_STUDIES.length}
+      </p>
+    </div>
+
+    <div id="work-list" class="divide-y divide-hairline border-y border-hairline">
+      {
+        CASE_STUDIES.map((cs) => {
+          const item = cs.locales[lang];
+          return (
+            <article data-filter-item={cs.categoryKey} class="py-9 grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+              <div class="lg:col-span-4 space-y-1.5 text-sm">
+                <p class="font-medium text-slateaccent">{item.categoryLabel}</p>
+                <p class="text-ink font-medium">{cs.organization}</p>
+                <p class="text-muted">
+                  {cs.location} · <span class="tabular-nums">{cs.year}</span>
+                </p>
+              </div>
+
+              <div class="lg:col-span-8 space-y-4">
+                <h2 class="font-serif text-2xl sm:text-3xl text-ink leading-snug">
+                  <a href={withBase(`/${lang}/work/${cs.slug}/`)} class="hover:text-slateaccent transition-colors">
+                    {item.title}
+                  </a>
+                </h2>
+                <p class="text-base font-medium text-ink">{item.headlineOutcome}</p>
+                <p class="text-sm md:text-base text-muted leading-relaxed">{item.summary}</p>
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-4">
+                  <span class="text-sm text-subtle">{item.tools.slice(0, 4).join(' · ')}</span>
+                  <a
+                    href={withBase(`/${lang}/work/${cs.slug}/`)}
+                    class="text-sm font-medium text-ink underline decoration-hairline hover:decoration-ink underline-offset-4 transition-colors"
+                  >
+                    {t.featuredWorkReadLabel}
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <div id="work-empty" hidden class="py-12 text-center space-y-4">
+      <p class="text-base text-muted">{t.ui.noMatches}</p>
+      <button
+        type="button"
+        id="work-reset-btn"
+        class="px-4 py-2 rounded-md border border-hairline bg-surface text-sm font-medium text-ink hover:border-ink transition-colors"
+      >
+        {t.ui.resetFilter}
+      </button>
+    </div>
+  </section>
+
+  <script>
+    function initWorkFilter() {
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+      const items = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-item]'));
+      const status = document.getElementById('work-filter-status');
+      const emptyBox = document.getElementById('work-empty');
+      const resetBtn = document.getElementById('work-reset-btn');
+      if (!buttons.length || !items.length) return;
+
+      const applyFilter = (category: string, updateUrl = true) => {
+        let visible = 0;
+        items.forEach((el) => {
+          const match = category === 'all' || el.dataset.filterItem === category;
+          el.hidden = !match;
+          if (match) visible += 1;
+        });
+
+        buttons.forEach((btn) => {
+          const active = btn.dataset.filterBtn === category;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('bg-ink', active);
+          btn.classList.toggle('text-paper', active);
+          btn.classList.toggle('border-ink', active);
+          btn.classList.toggle('bg-surface', !active);
+          btn.classList.toggle('text-ink', !active);
+          btn.classList.toggle('border-hairline', !active);
+        });
+
+        if (status) {
+          status.textContent = `${status.dataset.prefix || 'Showing'} ${visible} / ${items.length}`;
+        }
+        if (emptyBox) {
+          emptyBox.hidden = visible > 0;
+        }
+        if (updateUrl) {
+          const url = new URL(window.location.href);
+          if (category === 'all') url.searchParams.delete('category');
+          else url.searchParams.set('category', category);
+          window.history.replaceState({}, '', url.toString());
+        }
+      };
+
+      buttons.forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', () => applyFilter(btn.dataset.filterBtn || 'all', true));
+      });
+
+      if (resetBtn && !resetBtn.dataset.bound) {
+        resetBtn.dataset.bound = '1';
+        resetBtn.addEventListener('click', () => applyFilter('all', true));
+      }
+
+      const initial = new URL(window.location.href).searchParams.get('category') || 'all';
+      const validKeys = new Set(buttons.map((b) => b.dataset.filterBtn));
+      applyFilter(validKeys.has(initial) ? initial : 'all', false);
+    }
+
+    document.addEventListener('astro:page-load', initWorkFilter);
+  </script>
+</BaseLayout>

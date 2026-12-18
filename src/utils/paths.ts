@@ -1,11 +1,22 @@
-/**
- * 自动拼接 Astro 配置的 base 路径，确保本地开发与 GitHub Pages 线上路径 100% 一致
- */
+export const SUPPORTED_LANGS = ['en', 'de', 'zh'] as const;
+export type Lang = (typeof SUPPORTED_LANGS)[number];
+
 export function withBase(path: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   return `${base}${cleanPath}`;
 }
 
-export const SUPPORTED_LANGS = ['en', 'de', 'zh'] as const;
-export type Lang = (typeof SUPPORTED_LANGS)[number];
+export function getIntlLocale(lang: Lang): string {
+  if (lang === 'de') return 'de-DE';
+  if (lang === 'zh') return 'zh-CN';
+  return 'en-GB';
+}
+
+export function formatDate(date: Date, lang: Lang): string {
+  return new Intl.DateTimeFormat(getIntlLocale(lang), {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(date);
+}
