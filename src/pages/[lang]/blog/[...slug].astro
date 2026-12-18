@@ -11,7 +11,6 @@ export async function getStaticPaths() {
   return posts.map((post) => {
     const [lang, ...slugParts] = post.id.split('/');
     const slug = slugParts.join('/');
-    // Only advertise hreflang alternates for locales where this exact slug exists
     const availableLangs = SUPPORTED_LANGS.filter((l) =>
       posts.some((candidate) => candidate.id === `${l}/${slug}`),
     );
@@ -70,7 +69,7 @@ const articleSchema = {
 >
   <div
     id="reading-progress"
-    class="fixed top-16 left-0 right-0 h-[2px] bg-slateaccent origin-left scale-x-0 z-30 pointer-events-none"
+    class="fixed top-16 left-0 right-0 h-[2px] bg-terracotta origin-left scale-x-0 z-30 pointer-events-none"
     aria-hidden="true"
   ></div>
 
@@ -86,14 +85,14 @@ const articleSchema = {
 
     <header class="max-w-3xl space-y-4 mb-10">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-        <span class="font-medium text-slateaccent">{post.data.category}</span>
+        <span class="font-semibold text-terracotta">{post.data.category}</span>
         <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
           {formatDate(post.data.pubDate, lang)}
         </time>
         <span>{post.data.readingTime}</span>
       </div>
 
-      <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">
+      <h1 transition:name={`title-${post.id}`} class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">
         {post.data.title}
       </h1>
     </header>
@@ -109,6 +108,7 @@ const articleSchema = {
             height="600"
             fetchpriority="high"
             decoding="async"
+            transition:name={`cover-${post.id}`}
             class="w-full h-full object-cover"
           />
         </figure>
@@ -117,12 +117,12 @@ const articleSchema = {
 
     <div class="grid lg:grid-cols-12 gap-12 items-start">
       <div class="lg:col-span-8">
-        <aside aria-label={t.ui.keyTakeaway} class="bg-card border-l-2 border-slateaccent px-6 py-5 mb-10">
-          <div class="text-sm font-semibold text-slateaccent mb-1.5">{t.ui.keyTakeaway}</div>
+        <aside aria-label={t.ui.keyTakeaway} class="bg-card border-l-2 border-terracotta px-6 py-5 mb-10">
+          <div class="text-sm font-semibold text-terracotta mb-1.5">{t.ui.keyTakeaway}</div>
           <p class="text-base text-ink leading-relaxed">{post.data.answerFirst}</p>
         </aside>
 
-        <div class="prose prose-slate max-w-none prose-headings:font-serif prose-headings:text-ink prose-p:text-muted prose-p:leading-relaxed prose-blockquote:border-slateaccent prose-a:text-slateaccent">
+        <div class="prose prose-slate max-w-none prose-headings:font-serif prose-headings:text-ink prose-p:text-muted prose-p:leading-relaxed prose-blockquote:border-terracotta prose-a:text-slateaccent">
           <Content />
         </div>
       </div>
@@ -136,7 +136,7 @@ const articleSchema = {
                 .filter((h) => h.depth <= 3)
                 .map((h) => (
                   <li class:list={[h.depth === 3 ? 'pl-4' : '']}>
-                    <a href={`#${h.slug}`} class="hover:text-ink transition-colors">
+                    <a href={`#${h.slug}`} class="hover:text-terracotta transition-colors">
                       {h.text}
                     </a>
                   </li>
@@ -147,7 +147,6 @@ const articleSchema = {
       }
     </div>
 
-    <!-- Hub-and-Spoke Footer Links: Related Articles + Related Case Studies -->
     <div class="mt-16 pt-10 border-t border-hairline grid md:grid-cols-2 gap-10">
       {
         relatedPosts.length > 0 && (
@@ -160,7 +159,7 @@ const articleSchema = {
                   <li>
                     <a
                       href={withBase(`/${lang}/blog/${rpSlug}/`)}
-                      class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                      class="font-serif text-lg text-ink hover:text-terracotta transition-colors"
                     >
                       {rp.data.title}
                     </a>
@@ -181,7 +180,7 @@ const articleSchema = {
                 <li>
                   <a
                     href={withBase(`/${lang}/work/${cs.slug}/`)}
-                    class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                    class="font-serif text-lg text-ink hover:text-terracotta transition-colors"
                   >
                     {cs.locales[lang].title}
                   </a>

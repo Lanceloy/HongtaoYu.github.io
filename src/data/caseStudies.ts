@@ -92,7 +92,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       zh: {
         categoryLabel: '快消创新',
         title: '百味来集团（Barilla）：生成式 AI 辅助新品概念孵化',
-        seoTitle: '百味来 AI 新品概念孵化案例复盘 | 于洪涛',
+        seoTitle: '百味来 AI 新品概念孵化案例复盘 | 俞鸿涛',
         description:
           '复盘在意大利百味来集团主导的 14 周 AI 设计思维项目：定位 4 个细分市场、产出 30+ 概念、3 个进入官方孵化并将前期调研周期缩短 50%。',
         headlineOutcome: '前期调研周期缩短 50%，3 个新品概念进入官方孵化管线',
@@ -181,7 +181,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       zh: {
         categoryLabel: '电商与 UGC',
         title: 'Oddys.co（柏林）：Shopify 独立站增长、SEO 与红人 UGC',
-        seoTitle: 'Oddys.co Shopify 增长与红人 UGC 案例 | 于洪涛',
+        seoTitle: 'Oddys.co Shopify 增长与红人 UGC 案例 | 俞鸿涛',
         description:
           '复盘在柏林初创公司 Oddys.co 通过 Shopify 体验与 SEO 优化实现月独立访客 +10%、跳出率 -15%，并搭建 200 位创作者数据库签约 5 项合作的过程。',
         headlineOutcome: '月独立访客 +10%、跳出率 -15%，搭建 200 人达人库并签约 5 项活跃合作',
@@ -268,7 +268,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       zh: {
         categoryLabel: '德国零售',
         title: 'dm-drogerie markt：可重复包装与门店购物者旅程方案',
-        seoTitle: 'dm-drogerie markt 德国零售购物者方案 | 于洪涛',
+        seoTitle: 'dm-drogerie markt 德国零售购物者方案 | 俞鸿涛',
         description:
           '围绕德国日化零售商 dm-drogerie markt 拆解门店购物者动线、POS 货架可见度，以及嫁接德国 Pfand 押金习惯的可重复包装落地方案。',
         headlineOutcome: '嫁接德国本土 Pfand 押金习惯的门店可重复包装与 POS 落地方案',
@@ -354,7 +354,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       zh: {
         categoryLabel: '实证研究',
         title: '感性与理性品牌叙事对消费者信任的影响（硕士论文）',
-        seoTitle: '感性与理性品牌叙事硕士论文研究 | 于洪涛',
+        seoTitle: '感性与理性品牌叙事硕士论文研究 | 俞鸿涛',
         description:
           'MIEX 国际管理硕士毕业论文，通过实证调研与 SPSS 分析探讨感性故事与理性论据如何分别影响消费者信任与品牌感知。',
         headlineOutcome: 'MIEX 全届第一毕业论文：拆解感性与理性叙事对消费者信任的不同作用',

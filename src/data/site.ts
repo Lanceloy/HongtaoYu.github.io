@@ -155,7 +155,7 @@ export const CONTENT: Record<Lang, LocaleContent> = {
     },
     hero: {
       locationLine: 'Düsseldorf, Germany · Open to full-time roles',
-      headline: 'Hongtao Yu. Brand marketing, e-commerce, and retail operations.',
+      headline: 'Brand Marketing,\nE-Commerce & Retail.',
       intro:
         'Valedictorian of the Triple Master in International Management (ICN Business School and University of Bologna). I have built AI-assisted product concepts at Barilla, grown Shopify traffic and creator campaigns at Oddys.co, and executed in-store promotions at Go Asia in Berlin.',
       primaryCta: 'Download CV (PDF)',
@@ -353,7 +353,7 @@ export const CONTENT: Record<Lang, LocaleContent> = {
     },
     hero: {
       locationLine: 'Düsseldorf, Deutschland · Offen für Vollzeitpositionen',
-      headline: 'Hongtao Yu. Brand Marketing, E-Commerce und Retail Operations.',
+      headline: 'Brand Marketing,\nE-Commerce & Retail.',
       intro:
         'Jahrgangsbester (Valedictorian) im Triple Master International Management (ICN Business School und Universität Bologna). Ich habe bei Barilla KI-gestützte Produktkonzepte entwickelt, bei Oddys.co Shopify-Traffic und Creator-Kampagnen ausgebaut und bei Go Asia in Berlin POS-Aktionen umgesetzt.',
       primaryCta: 'Lebenslauf herunterladen (EN PDF)',
@@ -531,9 +531,9 @@ export const CONTENT: Record<Lang, LocaleContent> = {
   },
 
   zh: {
-    metaTitle: '于洪涛 Hongtao Yu | 品牌营销与欧洲零售运营（杜塞尔多夫）',
+    metaTitle: '俞鸿涛 Hongtao Yu | 品牌营销与欧洲零售运营（杜塞尔多夫）',
     metaDesc:
-      '于洪涛个人主页，现居德国杜塞尔多夫。ICN 商学院与博洛尼亚大学国际管理三硕士全届第一，拥有百味来快消创新、电商增长与德国本土零售经验。',
+      '俞鸿涛个人主页，现居德国杜塞尔多夫。ICN 商学院与博洛尼亚大学国际管理三硕士全届第一，拥有百味来快消创新、电商增长与德国本土零售经验。',
     personJobTitle: '品牌营销与零售运营',
     personDescription:
       '现居德国杜塞尔多夫的国际管理硕士毕业生（全届第一），曾就职于百味来集团、Oddys.co 与 Go Asia，覆盖快消创新、独立站增长与德国零售执行。',
@@ -550,13 +550,13 @@ export const CONTENT: Record<Lang, LocaleContent> = {
       cvNote: '英文版 PDF',
     },
     hero: {
-      locationLine: '德国杜塞尔多夫 · 寻找全职营销与商业运营岗位',
-      headline: '于洪涛。品牌营销、电商增长与德国零售运营。',
+      locationLine: '德国杜塞尔多夫 · 品牌营销 / 电商 / 零售全职机会',
+      headline: '俞鸿涛 · 品牌营销\n与欧洲零售增长。',
       intro:
-        '法国 ICN 商学院与意大利博洛尼亚大学国际管理三硕士全届第一（Valedictorian）。曾在百味来推进 AI 辅助新品概念孵化，在柏林初创 Oddys.co 负责 Shopify 增长与红人合作，并在德国 Go Asia 门店一线执行 POS 促销。',
+        '法国 ICN 商学院与意大利博洛尼亚大学国际管理三硕士全届第一（Valedictorian）。曾在意大利百味来集团推进 AI 辅助新品概念孵化，在柏林 Oddys.co 负责 Shopify 独立站增长与红人合作，并在德国 Go Asia 门店一线执行 POS 促销。',
       primaryCta: '下载简历（英文 PDF）',
       secondaryCta: '查看案例复盘',
-      portraitAlt: '于洪涛在德国杜塞尔多夫的个人肖像',
+      portraitAlt: '俞鸿涛在德国杜塞尔多夫的个人肖像',
       portraitCaption: 'MIEX 国际管理三硕士全届第一（法 · 意 · 德）',
     },
     outcomesHeading: '近期工作的可量化结果',
@@ -691,7 +691,7 @@ export const CONTENT: Record<Lang, LocaleContent> = {
       colWork: '案例复盘',
       colResources: '索引与文件',
       legalNote: '德国杜塞尔多夫 · 个人作品集站点，除基础 GA4 外无商业广告追踪。',
-      imprintSummary: '联系：于洪涛（Hongtao Yu），杜塞尔多夫 · hongtaoyu94@gmail.com',
+      imprintSummary: '联系：俞鸿涛（Hongtao Yu），杜塞尔多夫 · hongtaoyu94@gmail.com',
     },
     ui: {
       breadcrumbsLabel: '面包屑导航',
@@ -706,14 +706,14 @@ export const CONTENT: Record<Lang, LocaleContent> = {
       noMatches: '该分类下暂无内容。',
       resetFilter: '查看全部',
       workPageTitle: '案例复盘',
-      workPageSeoTitle: '品牌营销与零售案例复盘 | 于洪涛',
+      workPageSeoTitle: '品牌营销与零售案例复盘 | 俞鸿涛',
       workPageDesc: '涵盖百味来 AI 新品创新、Oddys.co 独立站与 UGC 增长、dm-drogerie markt 零售方案及品牌叙事论文的详细复盘。',
       journalPageTitle: '行业随笔',
-      journalPageSeoTitle: '营销与策略随笔 | 于洪涛',
+      journalPageSeoTitle: '营销与策略随笔 | 俞鸿涛',
       journalPageDesc: '记录出海物流 B2B 营销、社交媒体真实感、零点击时代集客营销与欧洲品牌叙事的思考。',
       aboutPageTitle: '关于与资质背景',
-      aboutPageSeoTitle: '关于于洪涛 | 学历荣誉与简历，杜塞尔多夫',
-      aboutPageDesc: '于洪涛的个人简介、国际管理三硕士全届第一荣誉、多语能力、常用工具与杜塞尔多夫联系方式。',
+      aboutPageSeoTitle: '关于俞鸿涛 | 学历荣誉与简历，杜塞尔多夫',
+      aboutPageDesc: '俞鸿涛的个人简介、国际管理三硕士全届第一荣誉、多语能力、常用工具与杜塞尔多夫联系方式。',
       aboutLead:
         '我毕业于法国 ICN 商学院与意大利博洛尼亚大学联合国际管理三硕士项目（全届第一），现居德国杜塞尔多夫。工作经历串联了欧洲快消创新、电商独立站增长与德国商超零售一线。',
       aboutTargetRolesHeading: '德国求职目标方向',

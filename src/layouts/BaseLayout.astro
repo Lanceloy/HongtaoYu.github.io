@@ -10,7 +10,7 @@ interface Props {
   title?: string;
   rawTitle?: string;
   description?: string;
-  canonicalPath?: string; // path after /{lang}, e.g. '/', '/work/', '/blog/slug/'
+  canonicalPath?: string;
   availableLangs?: Lang[];
   ogImage?: string;
   ogType?: 'website' | 'article';
@@ -47,7 +47,8 @@ const resolvedOgImage = ogImage
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: SITE_CONFIG.name,
+  name: lang === 'zh' ? '俞鸿涛 (Hongtao Yu)' : SITE_CONFIG.name,
+  alternateName: lang === 'zh' ? 'Hongtao Yu' : '俞鸿涛',
   jobTitle: t.personJobTitle,
   url: `${SITE_CONFIG.siteUrl}/${lang}/`,
   email: `mailto:${SITE_CONFIG.email}`,
@@ -94,6 +95,8 @@ function getLocaleSwitchHref(targetLang: Lang): string {
   }
   return withBase(`/${targetLang}/`);
 }
+
+const brandDisplay = lang === 'zh' ? '俞鸿涛' : 'Hongtao Yu';
 ---
 
 <!doctype html>
@@ -107,14 +110,14 @@ function getLocaleSwitchHref(targetLang: Lang): string {
     }
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="content-language" content={htmlLang} />
-    <meta name="theme-color" content="#F5F2EC" />
+    <meta name="theme-color" content="#36533E" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDesc} />
     <link rel="canonical" href={fullUrl} />
 
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%2317181A'/><text x='32' y='43' font-family='Georgia,serif' font-size='27' fill='%23F5F2EC' text-anchor='middle' font-weight='600'>HY</text></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%2336533E'/><text x='32' y='43' font-family='Georgia,serif' font-size='27' fill='%23D87F24' text-anchor='middle' font-weight='700'>HY</text></svg>"
     />
 
     {
@@ -142,13 +145,13 @@ function getLocaleSwitchHref(targetLang: Lang): string {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     {
       lang === 'zh' && (
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
           rel="stylesheet"
         />
       )
@@ -170,27 +173,25 @@ function getLocaleSwitchHref(targetLang: Lang): string {
     <ClientRouter />
   </head>
 
-  <body class="bg-paper text-ink font-sans antialiased selection:bg-slateaccent/15 selection:text-ink overflow-x-hidden">
-    <!-- Accessible Skip Link -->
+  <body class="bg-paper text-ink font-sans antialiased selection:bg-amber/30 selection:text-ink overflow-x-hidden">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-md focus:bg-ink focus:text-paper focus:text-sm focus:font-medium"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-md focus:bg-obsidian focus:text-amberBright focus:text-sm focus:font-semibold"
     >
       {t.skipToContent}
     </a>
 
-    <!-- Primary Header: Brand left, 4 clean links, locale switcher, CV CTA rightmost -->
-    <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-hairline">
+    <!-- Sticky Matte Obsidian Header with Forest & Amber accents -->
+    <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-obsidianLine text-paper">
       <div class="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
         <a
           href={withBase(`/${lang}/`)}
-          translate="no"
-          class="font-serif text-xl font-semibold text-ink hover:text-slateaccent transition-colors shrink-0"
+          class="font-display text-xl font-bold tracking-tight text-paper hover:text-amberBright transition-colors shrink-0"
         >
-          Hongtao Yu
+          {brandDisplay}
         </a>
 
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-8 text-base text-muted">
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8 text-base text-paper/75">
           {
             navLinks.map((item) => (
               <a
@@ -199,8 +200,8 @@ function getLocaleSwitchHref(targetLang: Lang): string {
                 class:list={[
                   'py-1 transition-colors',
                   item.active
-                    ? 'text-ink font-semibold underline decoration-slateaccent decoration-2 underline-offset-8'
-                    : 'hover:text-ink',
+                    ? 'text-paper font-semibold underline decoration-amber decoration-2 underline-offset-8'
+                    : 'hover:text-paper',
                 ]}
               >
                 {item.label}
@@ -212,7 +213,7 @@ function getLocaleSwitchHref(targetLang: Lang): string {
         <div class="flex items-center gap-2.5">
           <nav
             aria-label="Language"
-            class="hidden sm:flex items-center border border-hairline rounded-md bg-surface p-0.5 text-sm"
+            class="hidden sm:flex items-center border border-obsidianLine rounded-md bg-obsidianSurface p-0.5 text-sm"
           >
             {
               SUPPORTED_LANGS.map((l) => (
@@ -221,8 +222,8 @@ function getLocaleSwitchHref(targetLang: Lang): string {
                   hreflang={l === 'zh' ? 'zh-CN' : l}
                   aria-current={l === lang ? 'page' : undefined}
                   class:list={[
-                    'px-2.5 py-1 rounded transition-colors uppercase font-medium',
-                    l === lang ? 'bg-ink text-paper' : 'text-muted hover:text-ink',
+                    'px-2.5 py-1 rounded transition-colors uppercase font-semibold',
+                    l === lang ? 'bg-amber text-obsidian' : 'text-paper/70 hover:text-paper',
                   ]}
                 >
                   {l}
@@ -234,19 +235,18 @@ function getLocaleSwitchHref(targetLang: Lang): string {
           <a
             href={withBase(SITE_CONFIG.cvPdfPath)}
             download="Hongtao_Yu_CV_2026.pdf"
-            class="inline-flex items-center justify-center px-4 py-2 rounded-md bg-ink text-paper text-sm font-medium hover:bg-slateaccent transition-colors shrink-0"
+            class="btn-tactile inline-flex items-center justify-center px-4 py-2 rounded-md bg-amber text-obsidian text-sm font-bold hover:bg-amberBright shrink-0"
           >
             {t.nav.downloadCv}
           </a>
 
-          <!-- Mobile Drawer Trigger -->
           <button
             id="mobile-menu-open"
             type="button"
             aria-label={t.menuOpenLabel}
             aria-expanded="false"
             aria-controls="mobile-drawer"
-            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-hairline bg-surface text-ink hover:border-ink transition-colors"
+            class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-obsidianLine bg-obsidianSurface text-paper hover:border-amber transition-colors"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
@@ -263,17 +263,17 @@ function getLocaleSwitchHref(targetLang: Lang): string {
       aria-modal="true"
       aria-label="Navigation"
       hidden
-      class="fixed inset-0 z-50 md:hidden bg-paper overflow-y-auto overscroll-contain"
+      class="fixed inset-0 z-50 md:hidden bg-obsidian text-paper overflow-y-auto overscroll-contain"
     >
-      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between border-b border-hairline">
-        <a href={withBase(`/${lang}/`)} translate="no" class="font-serif text-xl font-semibold text-ink">
-          Hongtao Yu
+      <div class="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between border-b border-obsidianLine">
+        <a href={withBase(`/${lang}/`)} class="font-display text-xl font-bold text-paper">
+          {brandDisplay}
         </a>
         <button
           id="mobile-menu-close"
           type="button"
           aria-label={t.menuCloseLabel}
-          class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-hairline bg-surface text-ink hover:border-ink transition-colors"
+          class="inline-flex items-center justify-center w-10 h-10 rounded-md border border-obsidianLine bg-obsidianSurface text-paper hover:border-amber transition-colors"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 6l12 12M18 6l-12 12" />
@@ -282,7 +282,7 @@ function getLocaleSwitchHref(targetLang: Lang): string {
       </div>
 
       <div class="px-5 py-8 space-y-8">
-        <nav aria-label="Mobile Primary" class="flex flex-col divide-y divide-hairline border-y border-hairline">
+        <nav aria-label="Mobile Primary" class="flex flex-col divide-y divide-obsidianLine border-y border-obsidianLine">
           {
             navLinks.map((item) => (
               <a
@@ -291,7 +291,7 @@ function getLocaleSwitchHref(targetLang: Lang): string {
                 aria-current={item.active ? 'page' : undefined}
                 class:list={[
                   'py-4 text-lg transition-colors',
-                  item.active ? 'text-ink font-semibold' : 'text-muted hover:text-ink',
+                  item.active ? 'text-amberBright font-semibold' : 'text-paper/80 hover:text-paper',
                 ]}
               >
                 {item.label}
@@ -301,7 +301,7 @@ function getLocaleSwitchHref(targetLang: Lang): string {
         </nav>
 
         <div class="space-y-3">
-          <div class="text-sm font-medium text-muted">Language</div>
+          <div class="text-sm font-medium text-paper/70">Language</div>
           <div class="flex gap-2">
             {
               SUPPORTED_LANGS.map((l) => (
@@ -310,10 +310,10 @@ function getLocaleSwitchHref(targetLang: Lang): string {
                   hreflang={l === 'zh' ? 'zh-CN' : l}
                   aria-current={l === lang ? 'page' : undefined}
                   class:list={[
-                    'px-4 py-2 rounded-md border text-sm font-medium uppercase transition-colors',
+                    'px-4 py-2 rounded-md border text-sm font-semibold uppercase transition-colors',
                     l === lang
-                      ? 'bg-ink text-paper border-ink'
-                      : 'bg-surface text-ink border-hairline hover:border-ink',
+                      ? 'bg-amber text-obsidian border-amber'
+                      : 'bg-obsidianSurface text-paper border-obsidianLine hover:border-paper',
                   ]}
                 >
                   {l}
@@ -326,7 +326,7 @@ function getLocaleSwitchHref(targetLang: Lang): string {
         <a
           href={withBase(SITE_CONFIG.cvPdfPath)}
           download="Hongtao_Yu_CV_2026.pdf"
-          class="block w-full text-center px-5 py-3 rounded-md bg-ink text-paper text-base font-medium hover:bg-slateaccent transition-colors"
+          class="block w-full text-center px-5 py-3 rounded-md bg-amber text-obsidian text-base font-bold hover:bg-amberBright transition-colors"
         >
           {t.hero.primaryCta}
         </a>
@@ -337,12 +337,12 @@ function getLocaleSwitchHref(targetLang: Lang): string {
       <slot />
     </main>
 
-    <!-- Structured 3-Column Footer -->
-    <footer class="border-t border-hairline bg-surface mt-24">
+    <!-- Structured 3-Column Editorial Footer -->
+    <footer class="border-t border-hairline bg-surface">
       <div class="max-w-6xl mx-auto px-5 md:px-8 py-14 grid gap-10 md:grid-cols-12">
         <div class="md:col-span-4 space-y-3">
-          <a href={withBase(`/${lang}/`)} translate="no" class="font-serif text-xl font-semibold text-ink">
-            Hongtao Yu
+          <a href={withBase(`/${lang}/`)} class="font-display text-xl font-bold text-ink">
+            {brandDisplay}
           </a>
           <p class="text-sm text-muted leading-relaxed">{t.footer.imprintSummary}</p>
           <p class="text-xs text-subtle leading-relaxed">{t.footer.legalNote}</p>
@@ -398,16 +398,16 @@ function getLocaleSwitchHref(targetLang: Lang): string {
 
       <div class="border-t border-hairline">
         <div class="max-w-6xl mx-auto px-5 md:px-8 py-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-subtle">
-          <span>© 2026 {SITE_CONFIG.name}</span>
+          <span>© 2026 {brandDisplay} ({SITE_CONFIG.name})</span>
           <span>{t.ui.cvFormatNote}</span>
         </div>
       </div>
     </footer>
 
-    <!-- Lightweight, zero-layout-thrashing UI interactions -->
     <script>
-      function initSiteUI() {
-        // 1. Mobile drawer with Escape handling and focus restoration
+      import { initEditorialMotion, destroyEditorialMotion } from '../scripts/editorialMotion';
+
+      function initBaseControls() {
         const openBtn = document.getElementById('mobile-menu-open');
         const closeBtn = document.getElementById('mobile-menu-close');
         const drawer = document.getElementById('mobile-drawer');
@@ -442,7 +442,6 @@ function getLocaleSwitchHref(targetLang: Lang): string {
           });
         }
 
-        // 2. Copy email button with accessible aria-live announcement
         document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
           if (btn.dataset.bound) return;
           btn.dataset.bound = '1';
@@ -466,31 +465,16 @@ function getLocaleSwitchHref(targetLang: Lang): string {
             }
           });
         });
-
-        // 3. Reading progress bar (compositor-only transform: scaleX, respects reduced motion)
-        const progressBar = document.getElementById('reading-progress');
-        const article = document.querySelector('article[data-reading-article]');
-        if (progressBar && article && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          let ticking = false;
-          const updateProgress = () => {
-            const rect = article.getBoundingClientRect();
-            const total = Math.max(1, article.scrollHeight - window.innerHeight);
-            const passed = Math.min(total, Math.max(0, -rect.top));
-            progressBar.style.transform = `scaleX(${passed / total})`;
-            ticking = false;
-          };
-          const onScroll = () => {
-            if (!ticking) {
-              ticking = true;
-              window.requestAnimationFrame(updateProgress);
-            }
-          };
-          window.addEventListener('scroll', onScroll, { passive: true });
-          updateProgress();
-        }
       }
 
-      document.addEventListener('astro:page-load', initSiteUI);
+      document.addEventListener('astro:page-load', () => {
+        initBaseControls();
+        initEditorialMotion();
+      });
+
+      document.addEventListener('astro:before-swap', () => {
+        destroyEditorialMotion();
+      });
     </script>
   </body>
 </html>

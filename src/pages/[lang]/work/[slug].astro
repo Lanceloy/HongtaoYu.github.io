@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import EditorialPlates from '../../../components/EditorialPlates.astro';
 import { CONTENT, SITE_CONFIG } from '../../../data/site';
 import { CASE_STUDIES, type CaseStudy } from '../../../data/caseStudies';
 import { SUPPORTED_LANGS, withBase, type Lang } from '../../../utils/paths';
@@ -67,15 +68,22 @@ const sectionLabels = {
 
     <header class="max-w-3xl space-y-4 pb-10 border-b border-hairline">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-        <span class="font-medium text-slateaccent">{data.categoryLabel}</span>
+        <span class="font-semibold text-terracotta">{data.categoryLabel}</span>
         <span>{study.organization}</span>
         <span>{study.location}</span>
         <span class="tabular-nums">{study.year}</span>
       </div>
 
-      <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">{data.title}</h1>
+      <h1 transition:name={`work-title-${study.slug}`} class="font-serif text-3xl sm:text-4xl md:text-5xl text-ink leading-tight">
+        {data.title}
+      </h1>
       <p class="text-lg font-medium text-ink leading-relaxed">{data.headlineOutcome}</p>
     </header>
+
+    <!-- Interactive Evidence Specimen directly below opening -->
+    <div class="pt-10">
+      <EditorialPlates slug={study.slug} lang={lang} theme={study.slug === 'barilla-ai-innovation' ? 'dark' : 'light'} />
+    </div>
 
     <div class="py-12 grid lg:grid-cols-12 gap-12 items-start">
       <div class="lg:col-span-8 space-y-10">
@@ -91,8 +99,8 @@ const sectionLabels = {
           </ul>
         </section>
 
-        <section class="bg-card border border-hairline rounded-lg p-6 space-y-2">
-          <h2 class="text-sm font-semibold text-slateaccent">{sectionLabels.reflection}</h2>
+        <section class="bg-card border-l-2 border-terracotta px-6 py-5 space-y-2">
+          <h2 class="text-sm font-semibold text-terracotta">{sectionLabels.reflection}</h2>
           <p class="text-base text-ink leading-relaxed">{data.reflection}</p>
         </section>
       </div>
@@ -127,7 +135,6 @@ const sectionLabels = {
       </aside>
     </div>
 
-    <!-- Hub-and-Spoke Internal Linking: Related Journal Articles + Other Case Studies -->
     <div class="pt-10 border-t border-hairline grid md:grid-cols-2 gap-10">
       {
         relatedPosts.length > 0 && (
@@ -140,7 +147,7 @@ const sectionLabels = {
                   <li>
                     <a
                       href={withBase(`/${lang}/blog/${slug}/`)}
-                      class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                      class="font-serif text-lg text-ink hover:text-terracotta transition-colors"
                     >
                       {p.data.title}
                     </a>
@@ -160,7 +167,7 @@ const sectionLabels = {
               <li>
                 <a
                   href={withBase(`/${lang}/work/${other.slug}/`)}
-                  class="font-serif text-lg text-ink hover:text-slateaccent transition-colors"
+                  class="font-serif text-lg text-ink hover:text-terracotta transition-colors"
                 >
                   {other.locales[lang].title}
                 </a>

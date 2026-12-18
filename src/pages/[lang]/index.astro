@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialPlates from '../../components/EditorialPlates.astro';
 import { CONTENT, SITE_CONFIG } from '../../data/site';
 import { CASE_STUDIES } from '../../data/caseStudies';
 import { SUPPORTED_LANGS, withBase, formatDate, type Lang } from '../../utils/paths';
@@ -12,8 +13,10 @@ export function getStaticPaths() {
 const { lang } = Astro.params as { lang: Lang };
 const t = CONTENT[lang];
 
-const featuredCase = CASE_STUDIES[0];
-const otherCases = CASE_STUDIES.slice(1);
+const barillaCase = CASE_STUDIES[0];
+const oddysCase = CASE_STUDIES[1];
+const dmCase = CASE_STUDIES[2];
+const thesisCase = CASE_STUDIES[3];
 
 const allPosts = await getCollection('blog');
 const latestPosts = allPosts
@@ -21,73 +24,128 @@ const latestPosts = allPosts
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 4);
 
+const leadPost = latestPosts[0];
+const secondaryPosts = latestPosts.slice(1);
+
+const heroLines = t.hero.headline.split('\n');
+
+const tickerItems = {
+  en: ['Düsseldorf, Germany', 'Barilla Group Parma', 'Oddys.co Berlin', 'Go Asia Retail', 'ICN & Bologna Valedictorian', 'CN · EN · DE'],
+  de: ['Düsseldorf, Deutschland', 'Barilla Group Parma', 'Oddys.co Berlin', 'Go Asia Einzelhandel', 'ICN & Bologna Jahrgangsbester', 'CN · EN · DE'],
+  zh: ['德国杜塞尔多夫', '意大利百味来集团', '柏林 Oddys.co', '德国 Go Asia 零售', 'ICN & 博洛尼亚大学全届第一', '中 · 英 · 德'],
+}[lang];
+
+const viewToggleLabels = {
+  en: { heading: 'Selected work', visual: 'Visual plates', index: 'Project index' },
+  de: { heading: 'Ausgewählte Arbeiten', visual: 'Visuelle Ansicht', index: 'Projektliste' },
+  zh: { heading: '精选项目与研究', visual: '视觉展板', index: '目录索引' },
+}[lang];
+
 const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: `${SITE_CONFIG.name} Portfolio`,
+  name: lang === 'zh' ? '俞鸿涛 个人作品集' : `${SITE_CONFIG.name} Portfolio`,
   url: `${SITE_CONFIG.siteUrl}/${lang}/`,
   inLanguage: lang === 'zh' ? 'zh-CN' : lang,
 };
 ---
 
 <BaseLayout lang={lang} canonicalPath="/" extraSchemas={[websiteSchema]}>
-  <!-- SECTION 1: Opening (clear in 3 seconds, single dominant typographic & photographic pair) -->
-  <section aria-labelledby="hero-heading" class="max-w-6xl mx-auto px-5 md:px-8 pt-12 md:pt-20 pb-16">
-    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-      <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
-        <p class="text-sm font-medium text-muted">{t.hero.locationLine}</p>
+  <!-- SECTION 1: Vintage Forest Green Poster Hero (#36533E + #D87F24 Amber + 3D Tilt Portrait) -->
+  <section aria-labelledby="hero-heading" class="bg-forest retro-grid-dark text-paper border-b border-obsidian">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 pt-12 md:pt-20 pb-16 md:pb-24">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-6 order-2 lg:order-1">
+          <p class="text-sm font-semibold text-amberBright tracking-wide">
+            {t.hero.locationLine}
+          </p>
 
-        <h1 id="hero-heading" class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.1] tracking-tight text-ink">
-          {t.hero.headline}
-        </h1>
-
-        <p class="text-base md:text-lg text-muted leading-relaxed max-w-[60ch]">
-          {t.hero.intro}
-        </p>
-
-        <div class="pt-2 flex flex-wrap items-center gap-3.5">
-          <a
-            href={withBase(SITE_CONFIG.cvPdfPath)}
-            download="Hongtao_Yu_CV_2026.pdf"
-            class="inline-flex items-center justify-center px-6 py-3 rounded-md bg-ink text-paper text-sm md:text-base font-medium hover:bg-slateaccent transition-colors"
+          <h1
+            id="hero-heading"
+            class:list={[
+              'font-display text-paper',
+              lang === 'zh'
+                ? 'text-[2.15rem] sm:text-5xl lg:text-[3.5rem]'
+                : 'text-[2.75rem] sm:text-5xl lg:text-[4.25rem] leading-[1.03] tracking-tight',
+            ]}
           >
-            {t.hero.primaryCta}
-          </a>
-          <a
-            href={withBase(`/${lang}/work/`)}
-            class="inline-flex items-center justify-center px-6 py-3 rounded-md border border-hairline bg-surface text-ink text-sm md:text-base font-medium hover:border-ink transition-colors"
-          >
-            {t.hero.secondaryCta}
-          </a>
+            {
+              heroLines.map((line, i) => (
+                <span class:list={['block', i === 1 ? 'text-amberBright' : '']}>{line}</span>
+              ))
+            }
+          </h1>
+
+          <p class="text-base md:text-lg text-paper/85 leading-relaxed max-w-[56ch]">
+            {t.hero.intro}
+          </p>
+
+          <div class="pt-3 flex flex-wrap items-center gap-3.5">
+            <a
+              href={withBase(SITE_CONFIG.cvPdfPath)}
+              download="Hongtao_Yu_CV_2026.pdf"
+              class="btn-tactile inline-flex items-center justify-center px-6 py-3.5 rounded-md bg-amber text-obsidian text-sm md:text-base font-bold hover:bg-amberBright"
+            >
+              {t.hero.primaryCta}
+            </a>
+            <a
+              href={withBase(`/${lang}/work/`)}
+              class="btn-tactile inline-flex items-center justify-center px-6 py-3.5 rounded-md border border-paper/35 bg-forestDeep/60 text-paper text-sm md:text-base font-semibold hover:border-amberBright hover:text-amberBright"
+            >
+              {t.hero.secondaryCta}
+            </a>
+          </div>
         </div>
-      </div>
 
-      <figure class="lg:col-span-5 order-1 lg:order-2 max-w-xs sm:max-w-sm lg:max-w-none lg:justify-self-end w-full">
-        <img
-          src={withBase(SITE_CONFIG.avatarPath)}
-          onerror={`this.onerror=null;this.src='${SITE_CONFIG.avatarFallback}';`}
-          alt={t.hero.portraitAlt}
-          width="380"
-          height="475"
-          fetchpriority="high"
-          decoding="async"
-          class="w-full aspect-[4/5] object-cover rounded-lg bg-hairline/40"
-        />
-        <figcaption class="mt-3 text-sm text-muted">{t.hero.portraitCaption}</figcaption>
-      </figure>
+        <figure class="lg:col-span-5 order-1 lg:order-2 max-w-xs sm:max-w-sm lg:max-w-none lg:justify-self-end w-full">
+          <div data-tilt-card class="overflow-hidden rounded-lg border-2 border-amber/70 bg-forestDeep shadow-xl">
+            <img
+              src={withBase(SITE_CONFIG.avatarPath)}
+              onerror={`this.onerror=null;this.src='${SITE_CONFIG.avatarFallback}';`}
+              alt={t.hero.portraitAlt}
+              width="420"
+              height="525"
+              fetchpriority="high"
+              decoding="async"
+              data-parallax="18"
+              class="w-full aspect-[4/5] object-cover scale-[1.06]"
+            />
+          </div>
+          <figcaption class="mt-3 text-sm text-paper/80 font-medium">
+            {t.hero.portraitCaption}
+          </figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <!-- SECTION 2: Selected Outcomes (Evidence Ledger with tabular-nums) -->
-  <section aria-labelledby="outcomes-heading" class="border-y border-hairline bg-surface">
-    <div class="max-w-6xl mx-auto px-5 md:px-8 py-12 md:py-14">
+  <!-- Kinetic Amber Brand Ticker (pauses on hover/focus, freezes on prefers-reduced-motion) -->
+  <div class="marquee-shell bg-amber text-obsidian border-b border-obsidian overflow-hidden py-3.5 select-none" aria-hidden="true">
+    <div class="marquee-track flex items-center gap-10 font-display font-bold text-sm md:text-base tracking-wide">
+      {
+        [...tickerItems, ...tickerItems].map((item) => (
+          <span class="inline-flex items-center gap-10 whitespace-nowrap">
+            <span>{item}</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-obsidian"></span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- SECTION 2: High-Scale Outcomes Ledger (Oversized numerals + animated rule draw) -->
+  <section aria-labelledby="outcomes-heading" class="bg-paper paper-grain border-b border-hairline">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 py-14 md:py-16">
       <h2 id="outcomes-heading" class="text-sm font-semibold text-muted mb-8">{t.outcomesHeading}</h2>
-      <dl class="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+      <dl class="grid grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-8">
         {
-          t.outcomes.map((item) => (
-            <div class="space-y-1.5">
-              <dt class="text-sm font-medium text-ink order-2">{item.label}</dt>
-              <dd class="font-serif text-3xl md:text-4xl font-medium text-ink tabular-nums">{item.figure}</dd>
+          t.outcomes.map((item, idx) => (
+            <div data-reveal data-delay={String(idx * 70)} class="space-y-2.5">
+              <div data-rule-draw class="h-[2px] w-full bg-forest mb-4"></div>
+              <dd class="font-display text-4xl md:text-5xl font-bold text-ink tabular-nums tracking-tight">
+                {item.figure}
+              </dd>
+              <dt class="text-sm font-bold text-amberDeep">{item.label}</dt>
               <dd class="text-sm text-muted leading-snug">{item.context}</dd>
             </div>
           ))
@@ -96,113 +154,191 @@ const websiteSchema = {
     </div>
   </section>
 
-  <!-- SECTION 3: Featured Case Study (Asymmetric large-scale editorial feature) -->
-  <section id="featured-work" aria-labelledby="featured-work-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
-    <div class="max-w-2xl mb-10 space-y-2">
-      <h2 id="featured-work-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.featuredWorkHeading}</h2>
-      <p class="text-base text-muted">{t.featuredWorkIntro}</p>
+  <!-- SECTION 3 & 4: Portfolio Showcase with Visual / Index Mode Switcher -->
+  <div id="work-view-switcher" class="max-w-6xl mx-auto px-5 md:px-8 pt-16 md:pt-24 pb-8 flex flex-wrap items-end justify-between gap-4">
+    <div class="space-y-2">
+      <h2 class="font-display text-3xl md:text-5xl text-ink">{viewToggleLabels.heading}</h2>
+      <p class="text-base text-muted max-w-xl">{t.featuredWorkIntro}</p>
     </div>
 
-    <article class="bg-card border border-hairline rounded-lg p-7 md:p-10 grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-      <div class="lg:col-span-7 space-y-5">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-          <span class="font-medium text-slateaccent">{featuredCase.locales[lang].categoryLabel}</span>
-          <span>{featuredCase.organization}</span>
-          <span>{featuredCase.location}</span>
-          <span class="tabular-nums">{featuredCase.year}</span>
-        </div>
-
-        <h3 class="font-serif text-2xl sm:text-3xl text-ink leading-snug">
-          <a
-            href={withBase(`/${lang}/work/${featuredCase.slug}/`)}
-            class="hover:text-slateaccent transition-colors"
-          >
-            {featuredCase.locales[lang].title}
-          </a>
-        </h3>
-
-        <p class="text-base text-muted leading-relaxed">{featuredCase.locales[lang].summary}</p>
-        <p class="text-base font-medium text-ink">{featuredCase.locales[lang].headlineOutcome}</p>
-
-        <div class="pt-2">
-          <a
-            href={withBase(`/${lang}/work/${featuredCase.slug}/`)}
-            class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-medium hover:bg-slateaccent transition-colors"
-          >
-            {t.featuredWorkReadLabel}
-          </a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-hairline pt-6 lg:pt-0 lg:pl-8 space-y-5">
-        <dl class="space-y-4">
-          {
-            featuredCase.locales[lang].results.map((r) => (
-              <div class="flex items-baseline justify-between gap-4 border-b border-hairline/70 pb-3 last:border-b-0 last:pb-0">
-                <dt class="font-serif text-xl text-ink tabular-nums shrink-0">{r.metric}</dt>
-                <dd class="text-sm text-muted text-right">{r.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </article>
-  </section>
-
-  <!-- SECTION 4: More Projects & Research (Varied scale: horizontal ledger index, not repeated cards) -->
-  <section id="projects" aria-labelledby="more-work-heading" class="max-w-6xl mx-auto px-5 md:px-8 pb-16 md:pb-24">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <h2 id="more-work-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.moreWorkHeading}</h2>
-      <a href={withBase(`/${lang}/work/`)} class="text-sm font-medium text-slateaccent hover:text-ink underline underline-offset-4 transition-colors">
-        {t.moreWorkAllLabel}
-      </a>
+    <div role="group" aria-label="Browse work layout" class="flex items-center gap-2">
+      <button
+        type="button"
+        data-view-mode="visual"
+        aria-pressed="true"
+        class="btn-tactile px-4 py-2 rounded-md border text-sm font-semibold bg-obsidian text-paper border-obsidian"
+      >
+        {viewToggleLabels.visual}
+      </button>
+      <button
+        type="button"
+        data-view-mode="index"
+        aria-pressed="false"
+        class="btn-tactile px-4 py-2 rounded-md border text-sm font-semibold bg-surface text-ink border-hairline hover:border-obsidian"
+      >
+        {viewToggleLabels.index}
+      </button>
     </div>
+  </div>
 
-    <div class="border-t border-hairline divide-y divide-hairline">
+  <!-- MODE A: Visual Editorial Plates (High-contrast Obsidian + Reversed Light + Interactive Diptych) -->
+  <div id="work-visual-view">
+    <!-- PLATE 1: Full-Bleed Matte Black Obsidian Spread (Barilla Group) -->
+    <section aria-labelledby="barilla-heading" class="bg-obsidian retro-grid-dark text-paper py-16 md:py-24">
+      <div class="max-w-6xl mx-auto px-5 md:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div data-reveal="left" class="lg:col-span-6 space-y-5">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-paper/70">
+            <span class="font-bold text-amberBright">{barillaCase.locales[lang].categoryLabel}</span>
+            <span>{barillaCase.organization}</span>
+            <span>{barillaCase.location}</span>
+            <span class="tabular-nums">{barillaCase.year}</span>
+          </div>
+
+          <h3 id="barilla-heading" transition:name={`work-title-${barillaCase.slug}`} class="font-display text-3xl sm:text-4xl text-paper">
+            <a href={withBase(`/${lang}/work/${barillaCase.slug}/`)} class="hover:text-amberBright transition-colors">
+              {barillaCase.locales[lang].title}
+            </a>
+          </h3>
+
+          <p class="text-base text-paper/80 leading-relaxed">{barillaCase.locales[lang].summary}</p>
+          <p class="text-base font-semibold text-amberBright">{barillaCase.locales[lang].headlineOutcome}</p>
+
+          <div class="pt-3">
+            <a
+              href={withBase(`/${lang}/work/${barillaCase.slug}/`)}
+              class="btn-tactile inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-amber text-obsidian text-sm font-bold hover:bg-amberBright"
+            >
+              {t.featuredWorkReadLabel}
+            </a>
+          </div>
+        </div>
+
+        <div data-reveal="right" class="lg:col-span-6">
+          <EditorialPlates slug="barilla-ai-innovation" lang={lang} theme="dark" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATE 2: Reversed Framing with Live Animated SVG Trendline (Oddys.co) -->
+    <section aria-labelledby="oddys-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24 border-b border-hairline">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div data-reveal="left" class="lg:col-span-6 order-2 lg:order-1">
+          <EditorialPlates slug="oddys-ecommerce-growth" lang={lang} theme="light" />
+        </div>
+
+        <div data-reveal="right" class="lg:col-span-6 order-1 lg:order-2 space-y-5">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+            <span class="font-bold text-forest">{oddysCase.locales[lang].categoryLabel}</span>
+            <span>{oddysCase.organization}</span>
+            <span>{oddysCase.location}</span>
+            <span class="tabular-nums">{oddysCase.year}</span>
+          </div>
+
+          <h3 id="oddys-heading" transition:name={`work-title-${oddysCase.slug}`} class="font-display text-3xl sm:text-4xl text-ink">
+            <a href={withBase(`/${lang}/work/${oddysCase.slug}/`)} class="hover:text-forest transition-colors">
+              {oddysCase.locales[lang].title}
+            </a>
+          </h3>
+
+          <p class="text-base text-muted leading-relaxed">{oddysCase.locales[lang].summary}</p>
+          <p class="text-base font-semibold text-ink">{oddysCase.locales[lang].headlineOutcome}</p>
+
+          <div class="pt-2">
+            <a
+              href={withBase(`/${lang}/work/${oddysCase.slug}/`)}
+              class="editorial-link text-sm font-bold text-ink hover:text-forest transition-colors"
+            >
+              {t.featuredWorkReadLabel}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLATES 3 & 4: Interactive Architectural Diptych (dm Pfand Stepper + Thesis 3-Mode Bars) -->
+    <section aria-label={t.moreWorkHeading} class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
+      <div class="grid lg:grid-cols-2 gap-10 lg:gap-12 items-start">
+        <article data-reveal data-delay="0" class="bg-card border border-hairline rounded-lg p-7 md:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+            <span class="font-bold text-forest">{dmCase.locales[lang].categoryLabel}</span>
+            <span class="tabular-nums">{dmCase.year}</span>
+          </div>
+          <h3 transition:name={`work-title-${dmCase.slug}`} class="font-display text-2xl sm:text-3xl text-ink">
+            <a href={withBase(`/${lang}/work/${dmCase.slug}/`)} class="hover:text-forest transition-colors">
+              {dmCase.locales[lang].title}
+            </a>
+          </h3>
+          <p class="text-sm md:text-base text-muted leading-relaxed">{dmCase.locales[lang].summary}</p>
+          <EditorialPlates slug="dm-shopper-concept" lang={lang} theme="light" />
+          <div class="pt-1">
+            <a href={withBase(`/${lang}/work/${dmCase.slug}/`)} class="editorial-link text-sm font-bold text-ink hover:text-forest transition-colors">
+              {t.featuredWorkReadLabel}
+            </a>
+          </div>
+        </article>
+
+        <article data-reveal data-delay="90" class="bg-card border border-hairline rounded-lg p-7 md:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+            <span class="font-bold text-amberDeep">{thesisCase.locales[lang].categoryLabel}</span>
+            <span class="tabular-nums">{thesisCase.year}</span>
+          </div>
+          <h3 transition:name={`work-title-${thesisCase.slug}`} class="font-display text-2xl sm:text-3xl text-ink">
+            <a href={withBase(`/${lang}/work/${thesisCase.slug}/`)} class="hover:text-amberDeep transition-colors">
+              {thesisCase.locales[lang].title}
+            </a>
+          </h3>
+          <p class="text-sm md:text-base text-muted leading-relaxed">{thesisCase.locales[lang].summary}</p>
+          <EditorialPlates slug="brand-storytelling-thesis" lang={lang} theme="light" />
+          <div class="pt-1">
+            <a href={withBase(`/${lang}/work/${thesisCase.slug}/`)} class="editorial-link text-sm font-bold text-ink hover:text-amberDeep transition-colors">
+              {t.featuredWorkReadLabel}
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODE B: Compact Project Index -->
+  <section id="work-index-view" hidden aria-label={viewToggleLabels.index} class="max-w-6xl mx-auto px-5 md:px-8 pb-20">
+    <div class="border-y border-hairline divide-y divide-hairline bg-card rounded-lg overflow-hidden">
       {
-        otherCases.map((cs) => (
-          <article class="py-7 grid md:grid-cols-12 gap-4 md:gap-8 items-baseline">
-            <div class="md:col-span-3 space-y-1 text-sm">
-              <div class="font-medium text-slateaccent">{cs.locales[lang].categoryLabel}</div>
-              <div class="text-muted">
-                {cs.organization} · <span class="tabular-nums">{cs.year}</span>
-              </div>
-            </div>
-            <div class="md:col-span-6 space-y-2">
-              <h3 class="font-serif text-2xl text-ink leading-snug">
-                <a href={withBase(`/${lang}/work/${cs.slug}/`)} class="hover:text-slateaccent transition-colors">
-                  {cs.locales[lang].title}
-                </a>
-              </h3>
-              <p class="text-sm text-muted leading-relaxed">{cs.locales[lang].headlineOutcome}</p>
-            </div>
-            <div class="md:col-span-3 md:text-right">
-              <a
-                href={withBase(`/${lang}/work/${cs.slug}/`)}
-                class="inline-block text-sm font-medium text-ink underline decoration-hairline hover:decoration-ink underline-offset-4 transition-colors"
-              >
-                {t.featuredWorkReadLabel}
-              </a>
-            </div>
-          </article>
+        CASE_STUDIES.map((cs) => (
+          <a
+            href={withBase(`/${lang}/work/${cs.slug}/`)}
+            class="group grid md:grid-cols-12 gap-3 md:gap-6 px-6 py-6 items-baseline hover:bg-surface transition-colors"
+          >
+            <span class="md:col-span-2 text-sm font-bold text-forest">{cs.locales[lang].categoryLabel}</span>
+            <span class="md:col-span-4 font-display text-xl text-ink group-hover:text-amberDeep transition-colors">
+              {cs.locales[lang].title}
+            </span>
+            <span class="md:col-span-4 text-sm text-muted">{cs.locales[lang].headlineOutcome}</span>
+            <span class="md:col-span-2 md:text-right text-sm text-subtle tabular-nums">
+              {cs.organization} · {cs.year}
+            </span>
+          </a>
         ))
       }
     </div>
   </section>
 
-  <!-- SECTION 5: Scope of Work (Two-column editorial contrast, avoiding generic 3-card trios) -->
+  <!-- SECTION 5: Scope of Work (Two-column contrast with Forest & Amber top rules) -->
   <section id="capabilities" aria-labelledby="scope-heading" class="border-y border-hairline bg-surface py-16 md:py-24">
     <div class="max-w-6xl mx-auto px-5 md:px-8">
       <div class="max-w-2xl mb-12 space-y-2">
-        <h2 id="scope-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.scopeHeading}</h2>
+        <h2 id="scope-heading" class="font-display text-3xl md:text-4xl text-ink">{t.scopeHeading}</h2>
         <p class="text-base text-muted">{t.scopeIntro}</p>
       </div>
 
       <div class="grid md:grid-cols-2 gap-10 md:gap-14">
         {
-          t.scopes.map((col) => (
-            <div class="space-y-4">
-              <h3 class="font-serif text-2xl text-ink">{col.heading}</h3>
+          t.scopes.map((col, idx) => (
+            <div data-reveal data-delay={String(idx * 90)} class="space-y-4">
+              <div
+                data-rule-draw
+                class:list={['h-[3px] w-full mb-5', idx === 0 ? 'bg-forest' : 'bg-amber']}
+              ></div>
+              <h3 class="font-display text-2xl text-ink">{col.heading}</h3>
               <p class="text-base text-muted leading-relaxed">{col.description}</p>
               <ul class="space-y-2.5 pt-2 text-sm text-ink list-disc pl-5 leading-relaxed">
                 {col.points.map((pt) => (
@@ -216,52 +352,64 @@ const websiteSchema = {
     </div>
   </section>
 
-  <!-- SECTION 6: Career Timeline (Clean chronological ledger) -->
+  <!-- SECTION 6: Career Timeline (Sticky left column + bold scrolling ledger) -->
   <section id="experience" aria-labelledby="experience-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
-    <h2 id="experience-heading" class="font-serif text-3xl md:text-4xl text-ink mb-10">{t.experienceHeading}</h2>
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div class="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
+        <h2 id="experience-heading" class="font-display text-3xl md:text-4xl text-ink">{t.experienceHeading}</h2>
+        <p class="text-sm font-medium text-forest leading-relaxed">{t.hero.locationLine}</p>
+      </div>
 
-    <div class="border-t border-hairline divide-y divide-hairline">
-      {
-        t.experiences.map((exp) => (
-          <article class="py-8 grid md:grid-cols-12 gap-4 md:gap-8">
-            <div class="md:col-span-4 space-y-1">
-              <p class="text-sm font-medium text-muted tabular-nums">{exp.period}</p>
-              <h3 class="font-serif text-2xl text-ink">{exp.role}</h3>
-              <p class="text-sm text-slateaccent font-medium">
+      <div class="lg:col-span-8 border-t border-hairline divide-y divide-hairline">
+        {
+          t.experiences.map((exp, idx) => (
+            <article data-reveal data-delay={String(idx * 60)} class="py-8 space-y-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="font-display text-2xl text-ink">{exp.role}</h3>
+                <span class="text-sm font-semibold text-muted tabular-nums">{exp.period}</span>
+              </div>
+              <p class="text-sm font-bold text-amberDeep">
                 {exp.company} <span class="text-muted font-normal">· {exp.location}</span>
               </p>
-            </div>
-            <div class="md:col-span-8 space-y-3">
               <p class="text-base font-medium text-ink">{exp.summary}</p>
               <ul class="space-y-2 text-sm text-muted list-disc pl-5 leading-relaxed">
                 {exp.highlights.map((h) => (
                   <li>{h}</li>
                 ))}
               </ul>
-            </div>
-          </article>
-        ))
-      }
+            </article>
+          ))
+        }
+      </div>
     </div>
   </section>
 
-  <!-- SECTION 7: Education, Languages & Tools -->
-  <section id="credentials" aria-labelledby="credentials-heading" class="border-y border-hairline bg-surface py-16 md:py-24">
-    <div class="max-w-6xl mx-auto px-5 md:px-8 space-y-14">
-      <h2 id="credentials-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.credentialsHeading}</h2>
+  <!-- SECTION 7: Forest Green Credentials & Valedictorian Spotlight -->
+  <section id="credentials" aria-labelledby="credentials-heading" class="bg-forest retro-grid-dark text-paper py-16 md:py-24 border-y border-obsidian">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 space-y-12">
+      <h2 id="credentials-heading" class="font-display text-3xl md:text-4xl text-paper">{t.credentialsHeading}</h2>
 
       <div class="grid lg:grid-cols-12 gap-10 lg:gap-12">
         <div class="lg:col-span-7 space-y-6">
-          <h3 class="text-sm font-semibold text-muted">{t.educationLabel}</h3>
-          <div class="space-y-6">
+          <h3 class="text-sm font-semibold text-amberBright">{t.educationLabel}</h3>
+          <div class="space-y-5">
             {
-              t.education.map((edu) => (
-                <div class="bg-card border border-hairline rounded-lg p-6 space-y-2">
-                  <p class="text-sm text-muted tabular-nums">{edu.period}</p>
-                  <h4 class="font-serif text-2xl text-ink">{edu.degree}</h4>
-                  <p class="text-sm text-slateaccent font-medium">{edu.school}</p>
-                  {edu.note && <p class="text-sm font-medium text-ink pt-1">{edu.note}</p>}
-                  <p class="text-sm text-muted pt-1 leading-relaxed">{edu.focus}</p>
+              t.education.map((edu, idx) => (
+                <div
+                  data-reveal
+                  data-delay={String(idx * 80)}
+                  class:list={[
+                    'spotlight-plate rounded-lg border p-6 md:p-7 space-y-2',
+                    idx === 0
+                      ? 'bg-obsidian text-paper border-amber/70'
+                      : 'bg-forestDeep text-paper border-forestLine',
+                  ]}
+                >
+                  <p class="text-sm text-paper/70 tabular-nums">{edu.period}</p>
+                  <h4 class="font-display text-2xl">{edu.degree}</h4>
+                  <p class="text-sm font-semibold text-amberBright">{edu.school}</p>
+                  {edu.note && <p class="text-sm font-bold text-paper pt-1">{edu.note}</p>}
+                  <p class="text-sm text-paper/80 pt-1 leading-relaxed">{edu.focus}</p>
                 </div>
               ))
             }
@@ -269,28 +417,28 @@ const websiteSchema = {
         </div>
 
         <div class="lg:col-span-5 space-y-8">
-          <div class="space-y-4">
-            <h3 class="text-sm font-semibold text-muted">{t.languagesLabel}</h3>
-            <dl class="border-t border-hairline divide-y divide-hairline">
+          <div data-reveal class="space-y-4">
+            <h3 class="text-sm font-semibold text-amberBright">{t.languagesLabel}</h3>
+            <dl class="border-t border-forestLine divide-y divide-forestLine">
               {
                 t.languages.map((l) => (
-                  <div class="py-3 flex items-baseline justify-between gap-4 text-sm">
-                    <dt class="font-medium text-ink">{l.name}</dt>
-                    <dd class="text-muted text-right">{l.level}</dd>
+                  <div class="py-3.5 flex items-baseline justify-between gap-4 text-sm">
+                    <dt class="font-bold text-paper">{l.name}</dt>
+                    <dd class="text-paper/80 text-right">{l.level}</dd>
                   </div>
                 ))
               }
             </dl>
           </div>
 
-          <div class="space-y-4">
-            <h3 class="text-sm font-semibold text-muted">{t.toolsLabel}</h3>
+          <div data-reveal class="space-y-4">
+            <h3 class="text-sm font-semibold text-amberBright">{t.toolsLabel}</h3>
             <dl class="space-y-4">
               {
                 t.toolGroups.map((group) => (
                   <div class="space-y-1">
-                    <dt class="text-sm font-medium text-ink">{group.label}</dt>
-                    <dd class="text-sm text-muted leading-relaxed">{group.items}</dd>
+                    <dt class="text-sm font-bold text-paper">{group.label}</dt>
+                    <dd class="text-sm text-paper/80 leading-relaxed">{group.items}</dd>
                   </div>
                 ))
               }
@@ -301,88 +449,110 @@ const websiteSchema = {
     </div>
   </section>
 
-  <!-- SECTION 8: Journal (Recent Articles) -->
+  <!-- SECTION 8: Asymmetric Magazine Journal (Curtain-reveal lead spread + stacked index) -->
   <section id="journal" aria-labelledby="journal-heading" class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-24">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
       <div class="space-y-2 max-w-2xl">
-        <h2 id="journal-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.journalHeading}</h2>
+        <h2 id="journal-heading" class="font-display text-3xl md:text-4xl text-ink">{t.journalHeading}</h2>
         <p class="text-base text-muted">{t.journalIntro}</p>
       </div>
-      <a href={withBase(`/${lang}/blog/`)} class="text-sm font-medium text-slateaccent hover:text-ink underline underline-offset-4 transition-colors">
+      <a href={withBase(`/${lang}/blog/`)} class="editorial-link text-sm font-bold text-ink hover:text-forest transition-colors">
         {t.journalAllLabel}
       </a>
     </div>
 
-    <div class="grid md:grid-cols-2 gap-8">
-      {
-        latestPosts.map((post) => {
-          const [postLang, ...slugParts] = post.id.split('/');
-          const slug = slugParts.join('/');
-          return (
-            <article class="group bg-card border border-hairline rounded-lg overflow-hidden flex flex-col">
-              {post.data.coverImage && (
-                <a href={withBase(`/${postLang}/blog/${slug}/`)} class="block aspect-[16/9] overflow-hidden bg-hairline/40">
-                  <img
-                    src={post.data.coverImage.startsWith('http') ? post.data.coverImage : withBase(post.data.coverImage)}
-                    onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=800&q=80';"
-                    alt={post.data.coverAlt}
-                    width="800"
-                    height="450"
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                  />
-                </a>
-              )}
-              <div class="p-6 flex flex-col flex-grow justify-between space-y-4">
-                <div class="space-y-2">
-                  <div class="flex items-center justify-between gap-2 text-sm text-muted">
-                    <span class="font-medium text-slateaccent">{post.data.category}</span>
+    {
+      leadPost && (
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+          {(() => {
+            const [postLang, ...slugParts] = leadPost.id.split('/');
+            const slug = slugParts.join('/');
+            return (
+              <article data-reveal class="lg:col-span-7 group space-y-5">
+                {leadPost.data.coverImage && (
+                  <a
+                    href={withBase(`/${postLang}/blog/${slug}/`)}
+                    class="block aspect-[16/10] overflow-hidden rounded-lg border border-hairline bg-hairline/40"
+                  >
+                    <img
+                      src={leadPost.data.coverImage.startsWith('http') ? leadPost.data.coverImage : withBase(leadPost.data.coverImage)}
+                      onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1599946347371-68eb71b16afc?auto=format&fit=crop&w=960&q=80';"
+                      alt={leadPost.data.coverAlt}
+                      width="960"
+                      height="600"
+                      loading="lazy"
+                      decoding="async"
+                      data-curtain
+                      transition:name={`cover-${leadPost.id}`}
+                      class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  </a>
+                )}
+                <div class="space-y-3">
+                  <div class="flex items-center gap-4 text-sm text-muted">
+                    <span class="font-bold text-amberDeep">{leadPost.data.category}</span>
+                    <time datetime={leadPost.data.pubDate.toISOString()} class="tabular-nums">
+                      {formatDate(leadPost.data.pubDate, lang)}
+                    </time>
+                    <span>{leadPost.data.readingTime}</span>
+                  </div>
+                  <h3 transition:name={`title-${leadPost.id}`} class="font-display text-2xl sm:text-3xl text-ink">
+                    <a href={withBase(`/${postLang}/blog/${slug}/`)} class="hover:text-forest transition-colors">
+                      {leadPost.data.title}
+                    </a>
+                  </h3>
+                  <p class="text-base text-muted leading-relaxed">{leadPost.data.description}</p>
+                  <div class="pt-1">
+                    <a href={withBase(`/${postLang}/blog/${slug}/`)} class="editorial-link text-sm font-bold text-ink hover:text-forest transition-colors">
+                      {t.journalReadLabel}
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })()}
+
+          <div class="lg:col-span-5 border-t border-hairline divide-y divide-hairline">
+            {secondaryPosts.map((post, idx) => {
+              const [postLang, ...slugParts] = post.id.split('/');
+              const slug = slugParts.join('/');
+              return (
+                <article data-reveal data-delay={String(idx * 70)} class="py-6 first:pt-4 group space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs font-medium text-muted">
+                    <span class="text-forest font-bold">{post.data.category}</span>
                     <time datetime={post.data.pubDate.toISOString()} class="tabular-nums">
                       {formatDate(post.data.pubDate, lang)}
                     </time>
                   </div>
-                  <h3 class="font-serif text-2xl text-ink leading-snug">
-                    <a
-                      href={withBase(`/${postLang}/blog/${slug}/`)}
-                      class="hover:text-slateaccent transition-colors"
-                    >
+                  <h3 transition:name={`title-${post.id}`} class="font-display text-xl text-ink">
+                    <a href={withBase(`/${postLang}/blog/${slug}/`)} class="hover:text-forest transition-colors">
                       {post.data.title}
                     </a>
                   </h3>
-                  <p class="text-sm text-muted leading-relaxed line-clamp-3">{post.data.description}</p>
-                </div>
-                <div class="pt-2 flex items-center justify-between text-sm">
-                  <a
-                    href={withBase(`/${postLang}/blog/${slug}/`)}
-                    class="font-medium text-ink underline decoration-hairline hover:decoration-ink underline-offset-4 transition-colors"
-                  >
-                    {t.journalReadLabel}
-                  </a>
-                  <span class="text-muted">{post.data.readingTime}</span>
-                </div>
-              </div>
-            </article>
-          );
-        })
-      }
-    </div>
+                  <p class="text-sm text-muted line-clamp-2 leading-relaxed">{post.data.description}</p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )
+    }
   </section>
 
-  <!-- SECTION 9: Direct Contact Band -->
-  <section id="contact" aria-labelledby="contact-heading" class="max-w-6xl mx-auto px-5 md:px-8 pb-6">
-    <div class="bg-card border border-hairline rounded-lg p-7 md:p-10 grid lg:grid-cols-12 gap-8 items-center">
+  <!-- SECTION 9: Matte Black Bookend Contact Band with Amber CTA -->
+  <section id="contact" aria-labelledby="contact-heading" class="bg-obsidian text-paper border-t border-obsidianLine">
+    <div class="max-w-6xl mx-auto px-5 md:px-8 py-16 md:py-20 grid lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-7 space-y-3">
-        <h2 id="contact-heading" class="font-serif text-3xl md:text-4xl text-ink">{t.contactBand.heading}</h2>
-        <p class="text-base text-muted leading-relaxed max-w-[58ch]">{t.contactBand.body}</p>
-        <p id="home-copy-status" role="status" aria-live="polite" class="text-sm text-slateaccent min-h-[1.25rem]"></p>
+        <h2 id="contact-heading" class="font-display text-3xl md:text-5xl text-paper">{t.contactBand.heading}</h2>
+        <p class="text-base text-paper/80 leading-relaxed max-w-[58ch]">{t.contactBand.body}</p>
+        <p id="home-copy-status" role="status" aria-live="polite" class="text-sm text-amberBright min-h-[1.25rem]"></p>
       </div>
 
       <div class="lg:col-span-5 flex flex-wrap gap-3 lg:justify-end">
         <a
           href={withBase(SITE_CONFIG.cvPdfPath)}
           download="Hongtao_Yu_CV_2026.pdf"
-          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-ink text-paper text-sm font-medium hover:bg-slateaccent transition-colors"
+          class="btn-tactile inline-flex items-center justify-center px-5 py-3 rounded-md bg-amber text-obsidian text-sm font-bold hover:bg-amberBright"
         >
           {t.hero.primaryCta}
         </a>
@@ -394,13 +564,13 @@ const websiteSchema = {
           data-copied={t.contactBand.copied}
           data-failed={t.contactBand.copyFailed}
           data-status-id="home-copy-status"
-          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-hairline bg-surface text-ink text-sm font-medium hover:border-ink transition-colors"
+          class="btn-tactile inline-flex items-center justify-center px-5 py-3 rounded-md border border-obsidianLine bg-obsidianSurface text-paper text-sm font-semibold hover:border-amberBright"
         >
           {t.contactBand.copyEmail}
         </button>
         <a
           href={`mailto:${SITE_CONFIG.email}`}
-          class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-hairline bg-surface text-ink text-sm font-medium hover:border-ink transition-colors"
+          class="btn-tactile inline-flex items-center justify-center px-5 py-3 rounded-md border border-obsidianLine bg-transparent text-paper text-sm font-semibold hover:border-paper"
         >
           {t.contactBand.emailDirect}
         </a>

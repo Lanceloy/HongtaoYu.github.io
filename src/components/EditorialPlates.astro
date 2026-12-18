@@ -1,0 +1,491 @@
+---
+import type { Lang } from '../utils/paths';
+
+interface Props {
+  slug: string;
+  lang: Lang;
+  theme?: 'dark' | 'light';
+}
+
+const { slug, lang, theme = 'light' } = Astro.props;
+const isDark = theme === 'dark';
+
+const copy = {
+  en: {
+    barilla: {
+      caption: '14-week ideation cycle comparison',
+      btnAi: 'AI-assisted sprint',
+      btnTrad: 'Traditional baseline',
+      cycleLabel: 'Research & iteration cycle',
+      aiCycleVal: '50% shorter',
+      tradCycleVal: '100% baseline',
+      funnelTitle: 'Concept funnel output',
+      stages: [
+        { num: '4', label: 'Target segments' },
+        { num: '30+', label: 'Visualized concepts' },
+        { num: '3', label: 'Official incubation' },
+      ],
+      aiNote: 'Synthetic personas built with ChatGPT, Claude, Midjourney, and Firefly compressed early iteration rounds by half.',
+      tradNote: 'Conventional sequential desk research and manual mockup cycles before cross-functional review.',
+    },
+    oddys: {
+      caption: 'E-commerce growth specimen',
+      btnTraffic: 'Storefront SEO',
+      btnCreators: 'Creator UGC funnel',
+      visitorsLabel: 'Monthly unique visitors',
+      visitorsVal: '+10%',
+      bounceLabel: 'Bounce rate change',
+      bounceVal: '-15%',
+      trafficNote: 'Measured on Shopify after restructuring landing copy, layout flow, and on-page SEO.',
+      creatorSteps: [
+        { num: '200', label: 'Creators mapped' },
+        { num: '100+', label: 'Profiles qualified' },
+        { num: '5', label: 'Active partnerships' },
+      ],
+      creatorNote: 'Engagement-rate screening produced recurring user-generated content without agency retainers.',
+    },
+    dm: {
+      caption: 'Interactive German Pfand shopper loop',
+      steps: [
+        { key: 's1', label: 'Shelf cue', insight: 'High-contrast refill signage at eye level reduces hesitation during fast drugstore trips.' },
+        { key: 's2', label: 'Checkout', insight: 'Standardized deposit scan mirrors familiar beverage Pfand pricing so shoppers need zero explanation.' },
+        { key: 's3', label: 'Home reuse', insight: 'Durable container design protects product quality and signals everyday practicality over novelty.' },
+        { key: 's4', label: 'Pfand return', insight: 'Direct drop-off at existing return points removes the biggest behavioral barrier to repeat use.' },
+        { key: 's5', label: 'Restock', insight: 'Closed-loop logistics keep store-floor staff handling simple while reinforcing dm sustainability goals.' },
+      ],
+    },
+    thesis: {
+      caption: 'Storytelling framing model',
+      btnCombined: 'Combined framing',
+      btnEmotional: 'Emotional lead',
+      btnRational: 'Rational proof',
+      recallLabel: 'Brand recall & attention',
+      trustLabel: 'Purchase confidence',
+      notes: {
+        combined: 'Emotional narrative earns initial attention; verifiable rational evidence closes trust in higher-consideration choices.',
+        emotional: 'Stronger immediate recall and resonance, but risks skepticism when concrete product proof is missing.',
+        rational: 'Supports credibility and comparison, yet struggles to stand out in crowded feeds without a human story.',
+      },
+    },
+  },
+  de: {
+    barilla: {
+      caption: '14-wöchiger Innovationsvergleich',
+      btnAi: 'KI-gestützter Sprint',
+      btnTrad: 'Klassischer Ablauf',
+      cycleLabel: 'Research- & Iterationszyklus',
+      aiCycleVal: '50 % kürzer',
+      tradCycleVal: '100 % Basis',
+      funnelTitle: 'Ergebnis des Konzept-Funnels',
+      stages: [
+        { num: '4', label: 'Zielsegmente' },
+        { num: '30+', label: 'Konzeptentwürfe' },
+        { num: '3', label: 'Offizielle Inkubation' },
+      ],
+      aiNote: 'Synthetische Personas mit ChatGPT, Claude, Midjourney und Firefly halbierten frühe Research-Schleifen.',
+      tradNote: 'Klassische sequenzielle Marktrecherche und manuelle Konzeptskizzen vor der Team-Abstimmung.',
+    },
+    oddys: {
+      caption: 'E-Commerce-Wachstumsprofil',
+      btnTraffic: 'Shopify & SEO',
+      btnCreators: 'Creator-UGC-Funnel',
+      visitorsLabel: 'Monatliche Unique Visitors',
+      visitorsVal: '+10 %',
+      bounceLabel: 'Absprungrate',
+      bounceVal: '-15 %',
+      trafficNote: 'Gemessen in Shopify nach Überarbeitung von Seitenstruktur, Textklarheit und On-Page-SEO.',
+      creatorSteps: [
+        { num: '200', label: 'Creator erfasst' },
+        { num: '100+', label: 'Profile geprüft' },
+        { num: '5', label: 'Aktive Partner' },
+      ],
+      creatorNote: 'Strukturierte Vorauswahl nach Engagement-Rate lieferte laufenden UGC ohne Agenturkosten.',
+    },
+    dm: {
+      caption: 'Interaktiver Pfand-Shopper-Kreislauf',
+      steps: [
+        { key: 's1', label: 'Regalimpuls', insight: 'Klare Kennzeichnung auf Augenhöhe senkt die Hürde im schnellen Drogerie-Einkauf.' },
+        { key: 's2', label: 'Kasse', insight: 'Vertraute Pfand-Logik beim Scannen vermeidet Erklärungsbedarf am Kassentresen.' },
+        { key: 's3', label: 'Nutzung', insight: 'Robuste Mehrwegbehälter sichern Alltagstauglichkeit statt kurzfristiger Symbolik.' },
+        { key: 's4', label: 'Pfand-Rückgabe', insight: 'Rückgabe an bekannten Automaten oder Stationen baut die größte Verhaltenshürde ab.' },
+        { key: 's5', label: 'Nachschub', insight: 'Schlanke Filialabläufe halten den Personalaufwand gering und stärken die Nachhaltigkeitsziele.' },
+      ],
+    },
+    thesis: {
+      caption: 'Wirkungsmodell aus der Masterarbeit',
+      btnCombined: 'Kombiniert',
+      btnEmotional: 'Emotional',
+      btnRational: 'Rational',
+      recallLabel: 'Markenerinnerung',
+      trustLabel: 'Kaufvertrauen',
+      notes: {
+        combined: 'Emotionale Geschichten öffnen die Aufmerksamkeit; nachprüfbare Fakten sichern Vertrauen bei anspruchsvollen Käufen.',
+        emotional: 'Hohe Erinnerbarkeit und Nähe, aber anfällig für Skepsis ohne belastbare Produktbelege.',
+        rational: 'Starke Argumentationsbasis im Vergleich, aber geringere Durchsetzungskraft in vollen Feeds.',
+      },
+    },
+  },
+  zh: {
+    barilla: {
+      caption: '14 周新品迭代周期对比',
+      btnAi: 'AI 合成画像方案',
+      btnTrad: '传统调研基线',
+      cycleLabel: '前期调研与概念迭代耗时',
+      aiCycleVal: '缩短 50%',
+      tradCycleVal: '100% 常规周期',
+      funnelTitle: '概念漏斗产出',
+      stages: [
+        { num: '4', label: '高潜力细分人群' },
+        { num: '30+', label: '可视化概念草案' },
+        { num: '3', label: '进入官方孵化' },
+      ],
+      aiNote: '串联 ChatGPT、Claude、Midjourney 与 Firefly 构建合成画像，将立项前期验证耗时压缩一半。',
+      tradNote: '常规线性案头调研与人工草图打磨流程，跨部门评审前的准备周期较长。',
+    },
+    oddys: {
+      caption: '独立站与创作者增长模型',
+      btnTraffic: '独立站 SEO',
+      btnCreators: '创作者 UGC 漏斗',
+      visitorsLabel: '月独立访客变化',
+      visitorsVal: '+10%',
+      bounceLabel: '页面跳出率变化',
+      bounceVal: '-15%',
+      trafficNote: '重构 Shopify 页面信息排布、核心文案与基础 SEO 后观测到的站内表现改善。',
+      creatorSteps: [
+        { num: '200', label: '建库创作者' },
+        { num: '100+', label: '深度筛选评估' },
+        { num: '5', label: '签约活跃合作' },
+      ],
+      creatorNote: '按互动率与受众匹配度分层建联，在控制预算的同时稳定产出高转化 UGC。',
+    },
+    dm: {
+      caption: '点击查看门店 Pfand 押金循环各触点',
+      steps: [
+        { key: 's1', label: '货架识别', insight: '在齐眼高度设置清晰的可重复包装提示，降低快节奏逛店时的决策犹豫。' },
+        { key: 's2', label: '收银押金', insight: '收银端沿用德国消费者熟悉的 Pfand 押金结算心智，无需额外教育成本。' },
+        { key: 's3', label: '居家复用', insight: '兼顾密封性与耐用性的容器设计，让环保真正落到日常高频复用。' },
+        { key: 's4', label: 'Pfand 退还', insight: '打通消费者既有的空瓶回收动线，消除二次复购中最大的行为摩擦点。' },
+        { key: 's5', label: '门店补货', insight: '标准化回流设计控制店员后场操作负担，与 dm 可持续目标形成闭环。' },
+      ],
+    },
+    thesis: {
+      caption: '品牌叙事信任模型（硕士论文）',
+      btnCombined: '感性 + 理性结合',
+      btnEmotional: '纯感性叙事',
+      btnRational: '纯理性参数',
+      recallLabel: '注意力与品牌记忆',
+      trustLabel: '高门槛决策信任',
+      notes: {
+        combined: '感性叙事负责在信息流里赢得注意与记忆，清晰可查的理性证据负责完成最终信任闭环。',
+        emotional: '能快速拉升好感与记忆度，但缺乏事实支撑时，在高客单决策中容易引发观望。',
+        rational: '具备扎实的横向对比说服力，但缺少人物与情境温度，很难在第一时间让人停下脚步。',
+      },
+    },
+  },
+}[lang];
+---
+
+{
+  slug === 'barilla-ai-innovation' && (
+    <div
+      data-plate-group
+      data-plate-theme={isDark ? 'dark' : 'light'}
+      data-plate-default="ai"
+      class:list={[
+        'spotlight-plate rounded-lg border p-6 md:p-7 space-y-6',
+        isDark ? 'bg-obsidianSurface border-obsidianLine text-paper' : 'bg-card border-hairline text-ink',
+      ]}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class:list={['text-xs font-semibold tracking-wide', isDark ? 'text-paper/70' : 'text-muted']}>
+          {copy.barilla.caption}
+        </span>
+        <div role="group" aria-label={copy.barilla.caption} class="flex gap-2">
+          <button
+            type="button"
+            data-plate-btn="ai"
+            aria-pressed="true"
+            class="btn-tactile px-3 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.barilla.btnAi}
+          </button>
+          <button
+            type="button"
+            data-plate-btn="trad"
+            aria-pressed="false"
+            class="btn-tactile px-3 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.barilla.btnTrad}
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex items-baseline justify-between gap-4 text-sm">
+          <span class:list={[isDark ? 'text-paper/80' : 'text-muted']}>{copy.barilla.cycleLabel}</span>
+          <span data-plate-panel="ai" class="font-display text-2xl text-amberBright tabular-nums font-bold">
+            {copy.barilla.aiCycleVal}
+          </span>
+          <span data-plate-panel="trad" hidden class:list={['font-display text-2xl tabular-nums font-bold', isDark ? 'text-paper/70' : 'text-muted']}>
+            {copy.barilla.tradCycleVal}
+          </span>
+        </div>
+
+        <div class:list={['h-3.5 w-full rounded-sm overflow-hidden', isDark ? 'bg-obsidianLine' : 'bg-hairline/70']}>
+          <div
+            data-bar-scale
+            data-scale_ai="0.5"
+            data-scale_trad="1"
+            style="transform: scaleX(0.5);"
+            class="bar-fill h-full w-full bg-amber rounded-sm"
+          ></div>
+        </div>
+
+        <p data-plate-panel="ai" class:list={['text-xs leading-relaxed pt-1', isDark ? 'text-paper/80' : 'text-muted']}>
+          {copy.barilla.aiNote}
+        </p>
+        <p data-plate-panel="trad" hidden class:list={['text-xs leading-relaxed pt-1', isDark ? 'text-paper/80' : 'text-muted']}>
+          {copy.barilla.tradNote}
+        </p>
+      </div>
+
+      <div class:list={['pt-5 border-t space-y-3', isDark ? 'border-obsidianLine' : 'border-hairline']}>
+        <div class:list={['text-xs font-medium', isDark ? 'text-paper/70' : 'text-muted']}>{copy.barilla.funnelTitle}</div>
+        <div class="grid grid-cols-3 gap-3">
+          {
+            copy.barilla.stages.map((st, idx) => (
+              <div
+                class:list={[
+                  'p-3.5 rounded border space-y-1',
+                  idx === 2
+                    ? isDark
+                      ? 'border-amber bg-amber/15'
+                      : 'border-amber bg-amber/10'
+                    : isDark
+                      ? 'border-obsidianLine bg-obsidian/70'
+                      : 'border-hairline bg-surface',
+                ]}
+              >
+                <div class:list={['font-display text-2xl md:text-3xl font-bold tabular-nums', idx === 2 ? 'text-amberBright' : '']}>
+                  {st.num}
+                </div>
+                <div class:list={['text-xs leading-snug', isDark ? 'text-paper/75' : 'text-muted']}>{st.label}</div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  slug === 'oddys-ecommerce-growth' && (
+    <div
+      data-plate-group
+      data-plate-theme="light"
+      data-plate-default="traffic"
+      data-svg-stage
+      class="rounded-lg border border-hairline bg-card p-6 md:p-7 space-y-6"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs font-semibold text-muted tracking-wide">{copy.oddys.caption}</span>
+        <div role="group" aria-label={copy.oddys.caption} class="flex gap-2">
+          <button
+            type="button"
+            data-plate-btn="traffic"
+            aria-pressed="true"
+            class="btn-tactile px-3 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.oddys.btnTraffic}
+          </button>
+          <button
+            type="button"
+            data-plate-btn="creators"
+            aria-pressed="false"
+            class="btn-tactile px-3 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.oddys.btnCreators}
+          </button>
+        </div>
+      </div>
+
+      <div data-plate-panel="traffic" class="space-y-5">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="p-4 rounded bg-forest text-paper space-y-1">
+            <div class="text-xs text-paper/80">{copy.oddys.visitorsLabel}</div>
+            <div class="font-display text-3xl font-bold text-amberBright tabular-nums">{copy.oddys.visitorsVal}</div>
+          </div>
+          <div class="p-4 rounded bg-surface border border-hairline space-y-1">
+            <div class="text-xs text-muted">{copy.oddys.bounceLabel}</div>
+            <div class="font-display text-3xl font-bold text-ink tabular-nums">{copy.oddys.bounceVal}</div>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 360 96" class="w-full h-24 overflow-visible" aria-hidden="true">
+          <line x1="0" y1="84" x2="360" y2="84" stroke="#D8D1C4" stroke-width="1" />
+          <line x1="0" y1="44" x2="360" y2="44" stroke="#D8D1C4" stroke-dasharray="3 4" stroke-width="1" />
+          <path
+            d="M 8 68 C 72 64, 130 56, 195 44 C 258 32, 305 24, 352 14"
+            fill="none"
+            stroke="#36533E"
+            stroke-width="3"
+            stroke-linecap="round"
+            class="svg-draw-line"
+          />
+          <path
+            d="M 8 28 C 75 34, 145 46, 210 56 C 270 64, 315 70, 352 74"
+            fill="none"
+            stroke="#D87F24"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            class="svg-draw-line"
+          />
+          <circle cx="352" cy="14" r="4.5" fill="#36533E" />
+          <circle cx="352" cy="74" r="4" fill="#D87F24" />
+        </svg>
+
+        <p class="text-xs text-muted leading-relaxed">{copy.oddys.trafficNote}</p>
+      </div>
+
+      <div data-plate-panel="creators" hidden class="space-y-4">
+        <div class="space-y-3">
+          {
+            copy.oddys.creatorSteps.map((step, i) => (
+              <div class="space-y-1.5">
+                <div class="flex items-baseline justify-between text-sm">
+                  <span class="text-muted">{step.label}</span>
+                  <span class="font-display text-xl font-bold text-ink tabular-nums">{step.num}</span>
+                </div>
+                <div class="h-3 w-full bg-surface border border-hairline rounded-sm overflow-hidden">
+                  <div
+                    class:list={[
+                      'h-full rounded-sm',
+                      i === 0 ? 'w-full bg-forest/55' : i === 1 ? 'w-1/2 bg-forest' : 'w-1/6 bg-amber',
+                    ]}
+                  ></div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <p class="text-xs text-muted leading-relaxed pt-1">{copy.oddys.creatorNote}</p>
+      </div>
+    </div>
+  )
+}
+
+{
+  slug === 'dm-shopper-concept' && (
+    <div
+      data-plate-group
+      data-plate-theme="light"
+      data-plate-default="s4"
+      class="rounded-lg border border-hairline bg-surface p-5 md:p-6 space-y-4"
+    >
+      <div class="text-xs font-semibold text-muted tracking-wide">{copy.dm.caption}</div>
+      <div role="group" aria-label={copy.dm.caption} class="flex flex-wrap gap-2">
+        {
+          copy.dm.steps.map((step) => (
+            <button
+              type="button"
+              data-plate-btn={step.key}
+              aria-pressed={step.key === 's4' ? 'true' : 'false'}
+              class="btn-tactile px-3 py-1.5 rounded border text-xs font-semibold"
+            >
+              {step.label}
+            </button>
+          ))
+        }
+      </div>
+      <div class="pt-1 border-t border-hairline/80">
+        {
+          copy.dm.steps.map((step) => (
+            <p
+              data-plate-panel={step.key}
+              hidden={step.key !== 's4'}
+              class="text-sm text-ink leading-relaxed pt-2"
+            >
+              {step.insight}
+            </p>
+          ))
+        }
+      </div>
+    </div>
+  )
+}
+
+{
+  slug === 'brand-storytelling-thesis' && (
+    <div
+      data-plate-group
+      data-plate-theme="light"
+      data-plate-default="combined"
+      class="rounded-lg border border-hairline bg-surface p-5 md:p-6 space-y-4"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-muted tracking-wide">{copy.thesis.caption}</span>
+        <div role="group" aria-label={copy.thesis.caption} class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-plate-btn="combined"
+            aria-pressed="true"
+            class="btn-tactile px-2.5 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.thesis.btnCombined}
+          </button>
+          <button
+            type="button"
+            data-plate-btn="emotional"
+            aria-pressed="false"
+            class="btn-tactile px-2.5 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.thesis.btnEmotional}
+          </button>
+          <button
+            type="button"
+            data-plate-btn="rational"
+            aria-pressed="false"
+            class="btn-tactile px-2.5 py-1.5 rounded border text-xs font-semibold"
+          >
+            {copy.thesis.btnRational}
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-1">
+        <div class="space-y-1">
+          <div class="text-xs text-muted">{copy.thesis.recallLabel}</div>
+          <div class="h-3 w-full bg-card border border-hairline rounded-sm overflow-hidden">
+            <div
+              data-bar-scale
+              data-scale_combined="0.88"
+              data-scale_emotional="0.92"
+              data-scale_rational="0.42"
+              style="transform: scaleX(0.88);"
+              class="bar-fill h-full w-full bg-amber rounded-sm"
+            ></div>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <div class="text-xs text-muted">{copy.thesis.trustLabel}</div>
+          <div class="h-3 w-full bg-card border border-hairline rounded-sm overflow-hidden">
+            <div
+              data-bar-scale
+              data-scale_combined="0.92"
+              data-scale_emotional="0.54"
+              data-scale_rational="0.78"
+              style="transform: scaleX(0.92);"
+              class="bar-fill h-full w-full bg-forest rounded-sm"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <p data-plate-panel="combined" class="text-sm text-ink leading-relaxed">{copy.thesis.notes.combined}</p>
+      <p data-plate-panel="emotional" hidden class="text-sm text-ink leading-relaxed">{copy.thesis.notes.emotional}</p>
+      <p data-plate-panel="rational" hidden class="text-sm text-ink leading-relaxed">{copy.thesis.notes.rational}</p>
+    </div>
+  )
+}

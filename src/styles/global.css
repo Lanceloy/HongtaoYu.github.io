@@ -5,9 +5,9 @@
 @layer base {
   html {
     color-scheme: light;
-    background-color: #F5F2EC;
-    color: #17181A;
-    -webkit-tap-highlight-color: rgba(53, 80, 99, 0.14);
+    background-color: #F4EFE6;
+    color: #1A1A1A;
+    -webkit-tap-highlight-color: rgba(216, 127, 36, 0.2);
   }
 
   @media (pointer: fine) {
@@ -16,7 +16,6 @@
     }
   }
 
-  /* Ensure anchor jumps never hide headings under the sticky header */
   section[id],
   h2[id],
   h3[id],
@@ -29,13 +28,12 @@
     touch-action: manipulation;
   }
 
-  /* Consistent accessible keyboard focus ring across all interactive elements */
   a:focus-visible,
   button:focus-visible,
   summary:focus-visible,
   input:focus-visible,
   [tabindex]:focus-visible {
-    outline: 2px solid #355063;
+    outline: 2px solid #D87F24;
     outline-offset: 2px;
   }
 
@@ -48,10 +46,214 @@
   p {
     text-wrap: pretty;
   }
+
+  /* Dedicated Chinese typography system: bold crisp editorial sans headings + generous line-height */
+  html[lang="zh-CN"] h1,
+  html[lang="zh-CN"] h2,
+  html[lang="zh-CN"] h3,
+  html[lang="zh-CN"] h4 {
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 1.24;
+  }
+
+  html[lang="zh-CN"] h1 {
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: 0.015em;
+  }
+
+  html[lang="zh-CN"] p,
+  html[lang="zh-CN"] li {
+    line-height: 1.8;
+    letter-spacing: 0.01em;
+  }
 }
 
-/* Subtle reveal animation honoring prefers-reduced-motion */
+/* Tactile retro print grain for dark forest/obsidian surfaces */
+.retro-grid-dark {
+  background-image: radial-gradient(rgba(244, 239, 230, 0.07) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(26, 26, 26, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Bold kinetic reveal (below-the-fold only; hero stays opacity: 1 for instant LCP) */
+.js-motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.985);
+  transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.js-motion-ready [data-reveal="left"] {
+  transform: translate3d(-32px, 0, 0);
+}
+
+.js-motion-ready [data-reveal="right"] {
+  transform: translate3d(32px, 0, 0);
+}
+
+.js-motion-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Dramatic magazine curtain reveal on photography */
+.js-motion-ready [data-curtain] {
+  clip-path: inset(0 0 18% 0);
+  transform: scale(1.07);
+  transition: clip-path 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-motion-ready [data-curtain].is-visible {
+  clip-path: inset(0 0 0% 0);
+  transform: scale(1);
+}
+
+/* Animated horizontal rule draw */
+.js-motion-ready [data-rule-draw] {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-motion-ready [data-rule-draw].is-visible {
+  transform: scaleX(1);
+}
+
+/* Tactile retro button press & kinetic underline */
+.btn-tactile {
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-tactile:hover {
+  transform: translateY(-2px);
+}
+
+.btn-tactile:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.editorial-link {
+  position: relative;
+  display: inline-block;
+}
+
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 2px;
+  background-color: #D87F24;
+  transform: scaleX(0.32);
+  transform-origin: left center;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Kinetic Amber Credential Ticker (pauses on hover/focus; freezes on reduced-motion) */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-shell:hover .marquee-track,
+.marquee-shell:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Pointer-tracking warm spotlight on dark agency plates (CSS vars updated via rAF) */
+.spotlight-plate {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-plate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(216, 127, 36, 0.16),
+    transparent 65%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.spotlight-plate:hover::before {
+  opacity: 1;
+}
+
+/* 3D portrait frame tilt (smooth return) */
+[data-tilt-card] {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Interactive bar fill */
+.bar-fill {
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* SVG stroke draw animation for Oddys trendline */
+.svg-draw-line {
+  stroke-dasharray: 460;
+  stroke-dashoffset: 460;
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.is-visible .svg-draw-line,
+.svg-draw-active .svg-draw-line {
+  stroke-dashoffset: 0;
+}
+
+/* Honor prefers-reduced-motion: immediate end state, zero infinite motion */
 @media (prefers-reduced-motion: reduce) {
+  .js-motion-ready [data-reveal],
+  .js-motion-ready [data-curtain],
+  .js-motion-ready [data-rule-draw] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .svg-draw-line {
+    stroke-dashoffset: 0 !important;
+  }
+
   *,
   *::before,
   *::after {
